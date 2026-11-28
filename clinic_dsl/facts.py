@@ -40,6 +40,8 @@ class CommandInfo:
 class TestInfo:
     """A test result returned by the measurement agent."""
 
+    __test__ = False  # not a pytest test class
+
     name: str
     result: str
 
