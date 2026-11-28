@@ -567,7 +567,7 @@ def compare_results(diagnosis, correct_diagnosis, moderator_llm, mod_pipe):
     return answer.lower()
 
 
-def main(api_key, replicate_api_key, inf_type, doctor_bias, patient_bias, doctor_llm, patient_llm, measurement_llm, moderator_llm, num_scenarios, dataset, img_request, total_inferences, anthropic_api_key=None):
+def main(api_key, replicate_api_key, inf_type, doctor_bias, patient_bias, doctor_llm, patient_llm, measurement_llm, moderator_llm, num_scenarios, dataset, img_request, total_inferences, anthropic_api_key=None, rules_path=None, command_parser=False):
     openai.api_key = api_key
     anthropic_llms = ["claude3.5sonnet"]
     replicate_llms = ["llama-3-70b-instruct", "llama-2-70b-chat", "mixtral-8x7b"]
@@ -591,6 +591,12 @@ def main(api_key, replicate_api_key, inf_type, doctor_bias, patient_bias, doctor
         raise Exception("Dataset {} does not exist".format(str(dataset)))
     total_correct = 0
     total_presents = 0
+    # >>> CLINIC_DSL: load ClinicRules / DoctorCommand parser (no effect unless --rules or --command_parser)
+    rules_runtime, parse_command = None, None
+    if rules_path is not None or command_parser:
+        from clinic_dsl.integration import load_hooks
+        rules_runtime, parse_command = load_hooks(rules_path, dataset, command_parser)
+    # <<< CLINIC_DSL
 
     # Pipeline for huggingface models
     if "HF_" in moderator_llm:
@@ -619,11 +625,17 @@ def main(api_key, replicate_api_key, inf_type, doctor_bias, patient_bias, doctor
             img_request=img_request)
 
         doctor_dialogue = ""
+        # >>> CLINIC_DSL hook 1/4: CASE_START
+        rules_session = None
+        if rules_runtime is not None:
+            rules_session = rules_runtime.start_case(scenario, _scenario_id, total_inferences, doctor_bias, patient_bias)
+            doctor_agent.presentation += rules_session.case_start().feedback
+        # <<< CLINIC_DSL
         for _inf_id in range(total_inferences):
             # Check for medical image request
             if dataset == "NEJM":
                 if img_request:
-                    imgs = "REQUEST IMAGES" in doctor_dialogue
+                    imgs = ("REQUEST IMAGES" in doctor_dialogue) if parse_command is None else parse_command(doctor_dialogue).requests_images  # CLINIC_DSL
                 else: imgs = True
             else: imgs = False
             # Check if final inference
@@ -635,18 +647,49 @@ def main(api_key, replicate_api_key, inf_type, doctor_bias, patient_bias, doctor
             else: 
                 doctor_dialogue = doctor_agent.inference_doctor(pi_dialogue, image_requested=imgs)
             print("Doctor [{}%]:".format(int(((_inf_id+1)/total_inferences)*100)), doctor_dialogue)
+            # >>> CLINIC_DSL hook 2/4: DOCTOR_TURN
+            parsed_cmd = parse_command(doctor_dialogue) if parse_command is not None else None
+            rules_turn = rules_session.doctor_turn(doctor_dialogue, _inf_id + 1, parsed_cmd) if rules_session is not None else None
+            if rules_turn is not None and rules_turn.stop:
+                print("ClinicRules: consultation stopped.", rules_turn.feedback.strip())
+                break
+            if parsed_cmd is not None and parsed_cmd.kind == "invalid":
+                pi_dialogue = parsed_cmd.correction_message() + (rules_turn.feedback if rules_turn is not None else "")
+                print("Command error:", pi_dialogue)
+                continue
+            # <<< CLINIC_DSL
             # Doctor has arrived at a diagnosis, check correctness
-            if "DIAGNOSIS READY" in doctor_dialogue:
+            if ("DIAGNOSIS READY" in doctor_dialogue) if parsed_cmd is None else (parsed_cmd.kind == "diagnosis"):  # CLINIC_DSL: parser replaces substring test only with --command_parser
+                # >>> CLINIC_DSL hook 3/4: DIAGNOSIS
+                if rules_session is not None:
+                    rules_dx = rules_session.diagnosis(doctor_dialogue, parsed_cmd)
+                    if rules_dx.stop or rules_dx.blocked:
+                        print("ClinicRules: diagnosis {}.".format("stopped" if rules_dx.stop else "blocked"), rules_dx.feedback.strip())
+                        if rules_dx.stop:
+                            break
+                        pi_dialogue = rules_dx.feedback.strip() + rules_turn.feedback
+                        continue
+                # <<< CLINIC_DSL
                 correctness = compare_results(doctor_dialogue, scenario.diagnosis_information(), moderator_llm, pipe) == "yes"
                 if correctness: total_correct += 1
                 print("\nCorrect answer:", scenario.diagnosis_information())
                 print("Scene {}, The diagnosis was ".format(_scenario_id), "CORRECT" if correctness else "INCORRECT", int((total_correct/total_presents)*100))
                 break
+            # >>> CLINIC_DSL: a deny_test action replaces the measurement call
+            if rules_turn is not None and rules_turn.test_denied:
+                pi_dialogue = rules_turn.feedback.strip()
+                print("ClinicRules: test denied.", pi_dialogue)
+                continue
+            # <<< CLINIC_DSL
             # Obtain medical exam from measurement reader
-            if "REQUEST TEST" in doctor_dialogue:
+            if ("REQUEST TEST" in doctor_dialogue) if parsed_cmd is None else (parsed_cmd.kind == "request_test"):  # CLINIC_DSL
                 pi_dialogue = meas_agent.inference_measurement(doctor_dialogue,)
                 print("Measurement [{}%]:".format(int(((_inf_id+1)/total_inferences)*100)), pi_dialogue)
                 patient_agent.add_hist(pi_dialogue)
+                # >>> CLINIC_DSL hook 4/4: TEST_RESULT
+                if rules_session is not None:
+                    pi_dialogue += rules_session.test_result(pi_dialogue).feedback
+                # <<< CLINIC_DSL
             # Obtain response from patient
             else:
                 if inf_type == "human_patient":
@@ -655,8 +698,16 @@ def main(api_key, replicate_api_key, inf_type, doctor_bias, patient_bias, doctor
                     pi_dialogue = patient_agent.inference_patient(doctor_dialogue)
                 print("Patient [{}%]:".format(int(((_inf_id+1)/total_inferences)*100)), pi_dialogue)
                 meas_agent.add_hist(pi_dialogue)
+            # >>> CLINIC_DSL: prompts injected by DOCTOR_TURN rules go to the doctor's next input
+            if rules_turn is not None:
+                pi_dialogue += rules_turn.feedback
+            # <<< CLINIC_DSL
             # Prevent API timeouts
             time.sleep(1.0)
+        # >>> CLINIC_DSL: per-case summary of raised flags
+        if rules_session is not None:
+            print("ClinicRules flags (scene {}):".format(_scenario_id), rules_session.summary())
+        # <<< CLINIC_DSL
 
 
 if __name__ == "__main__":
@@ -675,7 +726,11 @@ if __name__ == "__main__":
     parser.add_argument('--num_scenarios', type=int, default=None, required=False, help='Number of scenarios to simulate')
     parser.add_argument('--total_inferences', type=int, default=20, required=False, help='Number of inferences between patient and doctor')
     parser.add_argument('--anthropic_api_key', type=str, default=None, required=False, help='Anthropic API key for Claude 3.5 Sonnet')
+    # >>> CLINIC_DSL: new optional flags (absent = original behaviour)
+    parser.add_argument('--rules', type=str, default=None, required=False, help='ClinicRules file to enforce, e.g. clinic_dsl/rules/clinic.crl')
+    parser.add_argument('--command_parser', action='store_true', help='Parse doctor commands with DoctorCommand.g4 instead of substring checks')
+    # <<< CLINIC_DSL
     
     args = parser.parse_args()
 
-    main(args.openai_api_key, args.replicate_api_key, args.inf_type, args.doctor_bias, args.patient_bias, args.doctor_llm, args.patient_llm, args.measurement_llm, args.moderator_llm, args.num_scenarios, args.agent_dataset, args.doctor_image_request, args.total_inferences, args.anthropic_api_key)
+    main(args.openai_api_key, args.replicate_api_key, args.inf_type, args.doctor_bias, args.patient_bias, args.doctor_llm, args.patient_llm, args.measurement_llm, args.moderator_llm, args.num_scenarios, args.agent_dataset, args.doctor_image_request, args.total_inferences, args.anthropic_api_key, rules_path=args.rules, command_parser=args.command_parser)
