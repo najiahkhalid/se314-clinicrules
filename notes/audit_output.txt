@@ -1,0 +1,20 @@
+Source evidence (upstream commit b6fbe22):
+  agentclinic.py:626: imgs = "REQUEST IMAGES" in doctor_dialogue
+  agentclinic.py:639: if "DIAGNOSIS READY" in doctor_dialogue:
+  agentclinic.py:646: if "REQUEST TEST" in doctor_dialogue:
+
+utterance                                                    | upstream does | imgs (l.626) | correct behaviour                | problem
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+I am not DIAGNOSIS READY yet, tell me more about the pain.   | diagnosis     | False        | question                         | false positive (negation)
+Before I say DIAGNOSIS READY I need to REQUEST TEST: ECG     | diagnosis     | False        | request_test(ECG)                | order dependence
+Should I REQUEST TEST: Chest_X-Ray? No, first: when did it   | request_test  | False        | question                         | false positive (mention)
+I will not REQUEST IMAGES for now.                           | question      | True         | question                         | false positive (negation)
+diagnosis ready: Acute appendicitis                          | question      | False        | diagnosis(Acute appendicitis)    | case sensitivity (missed)
+DIAGNOSIS READY:                                             | diagnosis     | False        | error(missing diagnosis)         | no error handling
+REQUEST TEST:                                                | request_test  | False        | error(missing test name)         | no error handling
+REQUEST TEST: ECG. DIAGNOSIS READY: Myocardial infarction    | diagnosis     | False        | error(two commands)              | ambiguity silently resolved
+REQUEST TEST: Electrocardiogram                              | request_test  | False        | request_test(Electrocardiogram)  | no argument extraction
+DIAGNOSIS READY: Pulmonary embolism                          | diagnosis     | False        | diagnosis(Pulmonary embolism)    | no argument extraction
+How long have you had the cough?                             | question      | False        | question                         | -
+
+10/11 utterances are mis-classified or lose information (the upstream loop never extracts the test name or the diagnosis text).
