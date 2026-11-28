@@ -26,7 +26,8 @@ def main() -> int:
     Returns:
         0 on success, 1 if the ``antlr4`` command is missing or fails.
     """
-    tool = shutil.which("antlr4")
+    # look on PATH first, then next to this interpreter (an un-activated venv)
+    tool = shutil.which("antlr4") or shutil.which("antlr4", path=str(Path(sys.executable).parent))
     if tool is None:
         print("antlr4 command not found: pip install antlr4-tools==0.2.2 (and install Java 11+)")
         return 1
