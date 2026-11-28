@@ -6,7 +6,7 @@ Source evidence (upstream commit b6fbe22):
 utterance                                                    | upstream does | imgs (l.626) | correct behaviour                | problem
 -----------------------------------------------------------------------------------------------------------------------------------------------------------
 I am not DIAGNOSIS READY yet, tell me more about the pain.   | diagnosis     | False        | question                         | false positive (negation)
-Before I say DIAGNOSIS READY I need to REQUEST TEST: ECG     | diagnosis     | False        | request_test(ECG)                | order dependence
+Before I say DIAGNOSIS READY I need to REQUEST TEST: ECG     | diagnosis     | False        | question (narration)             | order dependence + false positive
 Should I REQUEST TEST: Chest_X-Ray? No, first: when did it   | request_test  | False        | question                         | false positive (mention)
 I will not REQUEST IMAGES for now.                           | question      | True         | question                         | false positive (negation)
 diagnosis ready: Acute appendicitis                          | question      | False        | diagnosis(Acute appendicitis)    | case sensitivity (missed)

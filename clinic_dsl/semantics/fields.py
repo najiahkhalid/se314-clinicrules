@@ -94,7 +94,7 @@ _SPECS = (
     FieldSpec("command.text", FieldType.TEXT, _cmd("text"), events=frozenset({Event.DOCTOR_TURN, Event.DIAGNOSIS}), doc="full doctor utterance"),
     FieldSpec("command.test", FieldType.TEST, _cmd("test"), events=frozenset({Event.DOCTOR_TURN}), doc="requested test name"),
     FieldSpec("command.diagnosis", FieldType.TEXT, _cmd("diagnosis"), events=frozenset({Event.DOCTOR_TURN, Event.DIAGNOSIS}), doc="diagnosis text"),
-    FieldSpec("test.name", FieldType.TEST, lambda f: f.test.name if f.test else None, events=frozenset({Event.TEST_RESULT}), doc="test whose result arrived"),
+    FieldSpec("test.name", FieldType.TEST, lambda f: (f.test.name or None) if f.test else None, events=frozenset({Event.TEST_RESULT}), doc="test whose result arrived"),
     FieldSpec("test.result", FieldType.TEXT, lambda f: f.test.result if f.test else None, events=frozenset({Event.TEST_RESULT}), doc="measurement agent's answer"),
 )
 

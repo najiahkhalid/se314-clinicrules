@@ -29,7 +29,7 @@ EXPECTED = {
 #: (utterance, what a correct parser should do, problem class).
 CASES: list[tuple[str, str, str]] = [
     ("I am not DIAGNOSIS READY yet, tell me more about the pain.", "question", "false positive (negation)"),
-    ("Before I say DIAGNOSIS READY I need to REQUEST TEST: ECG", "request_test(ECG)", "order dependence"),
+    ("Before I say DIAGNOSIS READY I need to REQUEST TEST: ECG", "question (narration)", "order dependence + false positive"),
     ("Should I REQUEST TEST: Chest_X-Ray? No, first: when did it start?", "question", "false positive (mention)"),
     ("I will not REQUEST IMAGES for now.", "question", "false positive (negation)"),
     ("diagnosis ready: Acute appendicitis", "diagnosis(Acute appendicitis)", "case sensitivity (missed)"),
