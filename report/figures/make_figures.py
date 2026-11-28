@@ -230,9 +230,9 @@ def parse_tree_vs_ast():
     for a in (a1, a2):
         a.axis("off"); a.set_xlim(0, 10); a.set_ylim(0, 6.4)
     cmp1 = ("comparison", [("operand", [("path", [("patient", []), (".", []), ("age", [])])]), ("compOp\n>=", []),
-                           ("operand", [("quantity", [("18", []), ("years", [])])])])
+                           ("operand", [("quantity", [("signed" + chr(10) + "Number", [("18", [])]), ("years", [])])])])
     cmp2 = ("comparison", [("operand", [("path", [("vitals", []), (".", []), ("heart_rate", [])])]), ("compOp\n>", []),
-                           ("operand", [("quantity", [("100", []), ("bpm", [])])])])
+                           ("operand", [("quantity", [("signed" + chr(10) + "Number", [("100", [])]), ("bpm", [])])])])
     pt = ("condition (and)", [("condition", [cmp1]), ("and", []), ("condition", [cmp2])])
     tree(a1, pt, 0.0, 10.0, 6.0, 0.95, 6.3)
     a1.set_title("ANTLR parse tree of the 'when' clause", fontsize=9)

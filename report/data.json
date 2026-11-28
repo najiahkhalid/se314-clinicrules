@@ -517,7 +517,7 @@
  ],
  "catalogue_size": 524,
  "pytest": {
-  "summary": "205 passed in 0.88s",
+  "summary": "205 passed in 0.66s",
   "per_file": {
    "clinic_dsl/tests/test_context.py": 45,
    "clinic_dsl/tests/test_doctor_command.py": 19,
