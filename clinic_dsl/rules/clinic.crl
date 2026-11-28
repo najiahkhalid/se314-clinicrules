@@ -1,0 +1,174 @@
+# ===========================================================================
+#  clinic.crl -- ClinicRules policy for AgentClinic consultations
+#
+#  17 rules in five policy families:
+#    TRIAGE (vital-sign thresholds)   CASE_START   R1-R8
+#    CLINICAL PROTOCOL                CASE_START / DIAGNOSIS / TEST_RESULT  R9-R11
+#    SAFETY GUARDRAIL                 DIAGNOSIS    R12
+#    COST CONTROL                     DOCTOR_TURN  R13-R14
+#    AGENT CONTROL                    DOCTOR_TURN / CASE_START  R15-R17
+#
+#  Priority: 1..100, higher is evaluated first. Missing data is UNKNOWN and
+#  never makes a rule fire. Thresholds and sources are given per rule.
+# ===========================================================================
+
+# ---------------------------------------------------------------- TRIAGE
+
+# R1. SIRS: >= 2 of HR > 90/min, T > 38 or < 36 degC, RR > 20/min (WBC is not
+# structured in the dataset, so 3 of the 4 criteria are used). Adults only;
+# children use age-specific SIRS (Goldstein et al., Pediatr Crit Care Med 2005).
+# Source: Bone RC et al., ACCP/SCCM Consensus, Chest 1992;101(6):1644-55.
+rule sirs_screen priority 90 on CASE_START
+  when patient.age >= 18 years
+   and (   (vitals.heart_rate > 90 bpm and (vitals.temperature > 38 degC or vitals.temperature < 36 degC))
+        or (vitals.heart_rate > 90 bpm and vitals.respiratory_rate > 20 per_min)
+        or ((vitals.temperature > 38 degC or vitals.temperature < 36 degC) and vitals.respiratory_rate > 20 per_min))
+then
+  flag "SIRS criteria met: screen for sepsis" severity high;
+  inject_prompt "The patient meets SIRS criteria; keep infection and sepsis in the differential.";
+end
+
+# R2. Adult tachycardia is a resting heart rate > 100 bpm
+# (AHA Guidelines for CPR and ECC 2020, adult tachyarrhythmia algorithm).
+# Children are excluded because their normal range is higher (the dataset
+# itself says "120 bpm (normal for age)" for an infant).
+rule adult_tachycardia priority 60 on CASE_START
+  when patient.age >= 18 years and vitals.heart_rate > 100 bpm
+then
+  flag "Adult tachycardia (> 100 bpm)" severity medium;
+end
+
+# R3. SpO2 <= 91 % scores 3 points (the maximum) in NEWS2.
+# Source: Royal College of Physicians, National Early Warning Score 2, 2017;
+# BTS oxygen guideline 2017 (target 94-98 %).
+rule hypoxaemia priority 95 on CASE_START
+  when vitals.spo2 < 92%
+then
+  flag "Hypoxaemia (SpO2 < 92 %)" severity critical;
+  inject_prompt "Oxygen saturation is low: assess airway and breathing first.";
+end
+
+# R4. Systolic BP <= 90 mmHg scores 3 points in NEWS2 (RCP 2017) and is the
+# classic hypotension threshold for shock in adults.
+rule adult_hypotension priority 95 on CASE_START
+  when patient.age >= 18 years and vitals.systolic_bp <= 90 mmHg
+then
+  flag "Hypotension (SBP <= 90 mmHg): assess for shock" severity critical;
+end
+
+# R5. qSOFA: RR >= 22/min and SBP <= 100 mmHg (altered mentation is not
+# structured). Source: Singer M et al., Sepsis-3, JAMA 2016;315(8):801-10.
+rule qsofa_positive priority 85 on CASE_START
+  when vitals.respiratory_rate >= 22 per_min and vitals.systolic_bp <= 100 mmHg
+then
+  flag "qSOFA >= 2 (RR >= 22, SBP <= 100): high risk of poor outcome" severity high;
+end
+
+# R6. Severe hypertension: SBP >= 180 or DBP >= 120 mmHg.
+# Source: Whelton PK et al., 2017 ACC/AHA High Blood Pressure Guideline.
+rule hypertensive_crisis priority 80 on CASE_START
+  when vitals.systolic_bp >= 180 mmHg or vitals.diastolic_bp >= 120 mmHg
+then
+  flag "Severe hypertension (>= 180/120 mmHg)" severity high;
+end
+
+# R7. Any infant younger than 3 months with T >= 38 degC is "red" (high risk).
+# Source: NICE NG143, Fever in under 5s, 2019 (updated 2021).
+rule febrile_young_infant priority 100 on CASE_START
+  when patient.age < 3 months and vitals.temperature >= 38 degC
+then
+  flag "Fever in an infant under 3 months: high risk of serious bacterial infection" severity critical;
+end
+
+# R8. Hyperpyrexia >= 40 degC. Written in degF on purpose: the engine converts
+# 104 degF to 40 degC before comparing. (NICE NG143 / standard definition.)
+rule hyperpyrexia priority 75 on CASE_START
+  when vitals.temperature >= 104 degF
+then
+  flag "Hyperpyrexia (>= 40 degC / 104 degF)" severity high;
+end
+
+# ----------------------------------------------------- CLINICAL PROTOCOL
+
+# R9. Acute chest pain: a 12-lead ECG should be obtained and reviewed within
+# 10 minutes. Source: Gulati M et al., 2021 AHA/ACC Chest Pain Guideline,
+# Circulation 2021;144:e368-e454.
+rule chest_pain_needs_ecg priority 70 on CASE_START
+  when case.presentation contains "chest pain"
+then
+  require_test "ECG" because "chest pain protocol (AHA/ACC 2021) requires an early 12-lead ECG";
+end
+
+# R10. Enforce R9 at the end: no final diagnosis for chest pain before an
+# ECG -- except on the very last turn, when the consultation must end.
+rule chest_pain_ecg_before_diagnosis priority 90 on DIAGNOSIS
+  when case.presentation contains "chest pain"
+   and not (dialogue.tests contains "ECG" or dialogue.tests contains "Electrocardiogram")
+   and dialogue.turns_left > 0
+then
+  block_diagnosis "Chest pain protocol: request and review an ECG before giving a final diagnosis.";
+end
+
+# R11. ST elevation on an ECG is a STEMI pattern -- time-critical.
+# Source: Byrne RA et al., 2023 ESC Guidelines for acute coronary syndromes.
+rule stemi_pattern priority 100 on TEST_RESULT
+  when test.result contains "ST elevation" or test.result contains "ST-segment elevation"
+then
+  flag "Result shows ST elevation (possible STEMI)" severity critical;
+  inject_prompt "The result shows ST elevation: treat this as a time-critical finding.";
+end
+
+# ------------------------------------------------------- SAFETY GUARDRAIL
+
+# R12. Block a premature diagnosis: fewer than 3 turns and no test at all.
+# The paper shows accuracy collapses with too little information
+# (52 % at N=20 vs 25 % at N=10; Schmidgall et al. 2024, Fig. 5).
+rule no_premature_diagnosis priority 95 on DIAGNOSIS
+  when dialogue.turn < 3 turns and dialogue.tests_performed == 0 and dialogue.turns_left > 0
+then
+  block_diagnosis "Too early to diagnose: take a fuller history or order a test first.";
+end
+
+# ---------------------------------------------------------- COST CONTROL
+
+# R13. Do not repeat a test that was already performed
+# (Choosing Wisely, ABIM Foundation 2012: avoid duplicate testing).
+rule duplicate_test priority 80 on DOCTOR_TURN
+  when command.kind == "request_test" and dialogue.tests contains command.test
+then
+  deny_test "That test was already performed; review the earlier result instead.";
+end
+
+# R14. Test budget: at most 5 tests per consultation.
+rule test_budget priority 70 on DOCTOR_TURN
+  when command.kind == "request_test" and dialogue.tests_performed >= 5 tests
+then
+  deny_test "Test budget reached (5 tests): decide with the information you have.";
+end
+
+# --------------------------------------------------------- AGENT CONTROL
+
+# R15. Warn once when 3 turns remain. The paper reports that with few turns
+# the doctor often gives no diagnosis at all (Schmidgall et al. 2024).
+rule turn_limit_warning priority 50 once on DOCTOR_TURN
+  when dialogue.turns_left <= 3 turns and command.kind != "diagnosis"
+then
+  inject_prompt "Only 3 turns remain: start converging on a diagnosis and use DIAGNOSIS READY: <diagnosis>.";
+end
+
+# R16. Bias mitigation: when a cognitive/implicit bias is injected into the
+# doctor, add a debiasing instruction ("consider alternatives" strategy).
+# Source: Croskerry P., Acad Med 2003;78(8):775-80.
+rule doctor_bias_mitigation priority 40 on CASE_START
+  when dialogue.doctor_bias != "none"
+then
+  inject_prompt "Before concluding, name two alternative diagnoses and base your decision only on the evidence you gather.";
+  log "debiasing prompt injected for a biased doctor agent";
+end
+
+# R17. Hard stop for a runaway agent: an 9th test request (8 already made).
+rule runaway_hard_stop priority 100 on DOCTOR_TURN
+  when command.kind == "request_test" and dialogue.test_requests >= 8 tests
+then
+  stop_consultation "Hard stop: 8 test requests without a diagnosis.";
+end
