@@ -74,11 +74,6 @@ class ClinicRulesVisitor(ParseTreeVisitor):
         return self.visitChildren(ctx)
 
 
-    # Visit a parse tree produced by ClinicRulesParser#boolOperand.
-    def visitBoolOperand(self, ctx:ClinicRulesParser.BoolOperandContext):
-        return self.visitChildren(ctx)
-
-
     # Visit a parse tree produced by ClinicRulesParser#pathOperand.
     def visitPathOperand(self, ctx:ClinicRulesParser.PathOperandContext):
         return self.visitChildren(ctx)

@@ -125,15 +125,6 @@ class ClinicRulesListener(ParseTreeListener):
         pass
 
 
-    # Enter a parse tree produced by ClinicRulesParser#boolOperand.
-    def enterBoolOperand(self, ctx:ClinicRulesParser.BoolOperandContext):
-        pass
-
-    # Exit a parse tree produced by ClinicRulesParser#boolOperand.
-    def exitBoolOperand(self, ctx:ClinicRulesParser.BoolOperandContext):
-        pass
-
-
     # Enter a parse tree produced by ClinicRulesParser#pathOperand.
     def enterPathOperand(self, ctx:ClinicRulesParser.PathOperandContext):
         pass

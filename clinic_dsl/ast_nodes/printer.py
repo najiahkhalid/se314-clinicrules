@@ -10,7 +10,7 @@ requires them, using the precedence table of the grammar:
 from __future__ import annotations
 
 from .nodes import (
-    Action, ActionKind, And, BoolLit, Comparison, Condition, FieldPath, KnownCheck,
+    Action, ActionKind, And, Comparison, Condition, FieldPath, KnownCheck,
     ListLit, Not, Operand, Or, Program, Quantity, Rule, StringLit,
 )
 
@@ -37,8 +37,6 @@ def print_operand(op: Operand) -> str:
         return f"{number}{op.unit}" if op.unit == "%" else f"{number} {op.unit}"
     if isinstance(op, StringLit):
         return quote(op.value)
-    if isinstance(op, BoolLit):
-        return "true" if op.value else "false"
     if isinstance(op, FieldPath):
         return op.dotted
     if isinstance(op, ListLit):

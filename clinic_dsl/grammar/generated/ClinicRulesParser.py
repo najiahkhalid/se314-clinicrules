@@ -10,62 +10,62 @@ else:
 
 def serializedATN():
     return [
-        4,1,56,162,2,0,7,0,2,1,7,1,2,2,7,2,2,3,7,3,2,4,7,4,2,5,7,5,2,6,7,
+        4,1,54,161,2,0,7,0,2,1,7,1,2,2,7,2,2,3,7,3,2,4,7,4,2,5,7,5,2,6,7,
         6,2,7,7,7,2,8,7,8,2,9,7,9,2,10,7,10,2,11,7,11,2,12,7,12,1,0,5,0,
         28,8,0,10,0,12,0,31,9,0,1,0,1,0,1,1,1,1,1,1,1,1,1,1,3,1,40,8,1,1,
         1,1,1,1,1,1,1,3,1,46,8,1,1,1,1,1,4,1,50,8,1,11,1,12,1,51,1,1,1,1,
         1,2,1,2,1,3,1,3,1,3,1,3,1,3,1,3,1,3,1,3,3,3,66,8,3,1,3,1,3,1,3,1,
         3,1,3,1,3,5,3,74,8,3,10,3,12,3,77,9,3,1,4,1,4,1,4,1,4,1,4,1,4,1,
-        4,1,4,3,4,87,8,4,1,5,1,5,1,6,1,6,1,6,1,6,1,6,1,6,1,6,1,6,5,6,99,
-        8,6,10,6,12,6,102,9,6,3,6,104,8,6,1,6,3,6,107,8,6,1,7,1,7,3,7,111,
-        8,7,1,8,1,8,1,8,3,8,116,8,8,1,9,3,9,119,8,9,1,9,1,9,1,10,1,10,1,
-        10,4,10,126,8,10,11,10,12,10,127,1,11,1,11,1,11,1,11,1,11,1,11,1,
-        11,1,11,1,11,1,11,1,11,1,11,1,11,3,11,143,8,11,1,11,1,11,1,11,1,
-        11,1,11,1,11,1,11,1,11,1,11,1,11,1,11,1,11,1,11,3,11,158,8,11,1,
-        12,1,12,1,12,0,1,6,13,0,2,4,6,8,10,12,14,16,18,20,22,24,0,5,1,0,
-        31,34,1,0,14,15,2,0,11,12,35,40,1,0,16,17,1,0,27,30,175,0,29,1,0,
-        0,0,2,34,1,0,0,0,4,55,1,0,0,0,6,65,1,0,0,0,8,86,1,0,0,0,10,88,1,
-        0,0,0,12,106,1,0,0,0,14,110,1,0,0,0,16,112,1,0,0,0,18,118,1,0,0,
-        0,20,122,1,0,0,0,22,157,1,0,0,0,24,159,1,0,0,0,26,28,3,2,1,0,27,
-        26,1,0,0,0,28,31,1,0,0,0,29,27,1,0,0,0,29,30,1,0,0,0,30,32,1,0,0,
-        0,31,29,1,0,0,0,32,33,5,0,0,1,33,1,1,0,0,0,34,35,5,1,0,0,35,36,5,
-        51,0,0,36,37,5,2,0,0,37,39,3,18,9,0,38,40,5,3,0,0,39,38,1,0,0,0,
-        39,40,1,0,0,0,40,41,1,0,0,0,41,42,5,4,0,0,42,45,3,4,2,0,43,44,5,
-        5,0,0,44,46,3,6,3,0,45,43,1,0,0,0,45,46,1,0,0,0,46,47,1,0,0,0,47,
-        49,5,6,0,0,48,50,3,22,11,0,49,48,1,0,0,0,50,51,1,0,0,0,51,49,1,0,
-        0,0,51,52,1,0,0,0,52,53,1,0,0,0,53,54,5,7,0,0,54,3,1,0,0,0,55,56,
-        7,0,0,0,56,5,1,0,0,0,57,58,6,3,-1,0,58,59,5,41,0,0,59,60,3,6,3,0,
-        60,61,5,42,0,0,61,66,1,0,0,0,62,66,3,8,4,0,63,64,5,10,0,0,64,66,
-        3,6,3,3,65,57,1,0,0,0,65,62,1,0,0,0,65,63,1,0,0,0,66,75,1,0,0,0,
-        67,68,10,2,0,0,68,69,5,8,0,0,69,74,3,6,3,3,70,71,10,1,0,0,71,72,
-        5,9,0,0,72,74,3,6,3,2,73,67,1,0,0,0,73,70,1,0,0,0,74,77,1,0,0,0,
-        75,73,1,0,0,0,75,76,1,0,0,0,76,7,1,0,0,0,77,75,1,0,0,0,78,79,3,12,
-        6,0,79,80,3,10,5,0,80,81,3,12,6,0,81,87,1,0,0,0,82,83,3,12,6,0,83,
-        84,5,13,0,0,84,85,7,1,0,0,85,87,1,0,0,0,86,78,1,0,0,0,86,82,1,0,
-        0,0,87,9,1,0,0,0,88,89,7,2,0,0,89,11,1,0,0,0,90,107,3,16,8,0,91,
-        107,5,52,0,0,92,107,7,3,0,0,93,107,3,20,10,0,94,103,5,43,0,0,95,
-        100,3,14,7,0,96,97,5,45,0,0,97,99,3,14,7,0,98,96,1,0,0,0,99,102,
-        1,0,0,0,100,98,1,0,0,0,100,101,1,0,0,0,101,104,1,0,0,0,102,100,1,
-        0,0,0,103,95,1,0,0,0,103,104,1,0,0,0,104,105,1,0,0,0,105,107,5,44,
-        0,0,106,90,1,0,0,0,106,91,1,0,0,0,106,92,1,0,0,0,106,93,1,0,0,0,
-        106,94,1,0,0,0,107,13,1,0,0,0,108,111,3,16,8,0,109,111,5,52,0,0,
-        110,108,1,0,0,0,110,109,1,0,0,0,111,15,1,0,0,0,112,115,3,18,9,0,
-        113,116,5,51,0,0,114,116,5,49,0,0,115,113,1,0,0,0,115,114,1,0,0,
-        0,115,116,1,0,0,0,116,17,1,0,0,0,117,119,5,48,0,0,118,117,1,0,0,
-        0,118,119,1,0,0,0,119,120,1,0,0,0,120,121,5,50,0,0,121,19,1,0,0,
-        0,122,125,5,51,0,0,123,124,5,47,0,0,124,126,5,51,0,0,125,123,1,0,
-        0,0,126,127,1,0,0,0,127,125,1,0,0,0,127,128,1,0,0,0,128,21,1,0,0,
-        0,129,130,5,20,0,0,130,131,5,52,0,0,131,132,5,18,0,0,132,133,3,24,
-        12,0,133,134,5,46,0,0,134,158,1,0,0,0,135,136,5,21,0,0,136,137,5,
-        52,0,0,137,158,5,46,0,0,138,139,5,22,0,0,139,142,5,52,0,0,140,141,
-        5,19,0,0,141,143,5,52,0,0,142,140,1,0,0,0,142,143,1,0,0,0,143,144,
-        1,0,0,0,144,158,5,46,0,0,145,146,5,23,0,0,146,147,5,52,0,0,147,158,
-        5,46,0,0,148,149,5,24,0,0,149,150,5,52,0,0,150,158,5,46,0,0,151,
-        152,5,25,0,0,152,153,5,52,0,0,153,158,5,46,0,0,154,155,5,26,0,0,
-        155,156,5,52,0,0,156,158,5,46,0,0,157,129,1,0,0,0,157,135,1,0,0,
-        0,157,138,1,0,0,0,157,145,1,0,0,0,157,148,1,0,0,0,157,151,1,0,0,
-        0,157,154,1,0,0,0,158,23,1,0,0,0,159,160,7,4,0,0,160,25,1,0,0,0,
-        17,29,39,45,51,65,73,75,86,100,103,106,110,115,118,127,142,157
+        4,1,4,3,4,87,8,4,1,5,1,5,1,6,1,6,1,6,1,6,1,6,1,6,1,6,5,6,98,8,6,
+        10,6,12,6,101,9,6,3,6,103,8,6,1,6,3,6,106,8,6,1,7,1,7,3,7,110,8,
+        7,1,8,1,8,1,8,3,8,115,8,8,1,9,3,9,118,8,9,1,9,1,9,1,10,1,10,1,10,
+        4,10,125,8,10,11,10,12,10,126,1,11,1,11,1,11,1,11,1,11,1,11,1,11,
+        1,11,1,11,1,11,1,11,1,11,1,11,3,11,142,8,11,1,11,1,11,1,11,1,11,
+        1,11,1,11,1,11,1,11,1,11,1,11,1,11,1,11,1,11,3,11,157,8,11,1,12,
+        1,12,1,12,0,1,6,13,0,2,4,6,8,10,12,14,16,18,20,22,24,0,4,1,0,29,
+        32,1,0,14,15,2,0,11,12,33,38,1,0,25,28,173,0,29,1,0,0,0,2,34,1,0,
+        0,0,4,55,1,0,0,0,6,65,1,0,0,0,8,86,1,0,0,0,10,88,1,0,0,0,12,105,
+        1,0,0,0,14,109,1,0,0,0,16,111,1,0,0,0,18,117,1,0,0,0,20,121,1,0,
+        0,0,22,156,1,0,0,0,24,158,1,0,0,0,26,28,3,2,1,0,27,26,1,0,0,0,28,
+        31,1,0,0,0,29,27,1,0,0,0,29,30,1,0,0,0,30,32,1,0,0,0,31,29,1,0,0,
+        0,32,33,5,0,0,1,33,1,1,0,0,0,34,35,5,1,0,0,35,36,5,49,0,0,36,37,
+        5,2,0,0,37,39,3,18,9,0,38,40,5,3,0,0,39,38,1,0,0,0,39,40,1,0,0,0,
+        40,41,1,0,0,0,41,42,5,4,0,0,42,45,3,4,2,0,43,44,5,5,0,0,44,46,3,
+        6,3,0,45,43,1,0,0,0,45,46,1,0,0,0,46,47,1,0,0,0,47,49,5,6,0,0,48,
+        50,3,22,11,0,49,48,1,0,0,0,50,51,1,0,0,0,51,49,1,0,0,0,51,52,1,0,
+        0,0,52,53,1,0,0,0,53,54,5,7,0,0,54,3,1,0,0,0,55,56,7,0,0,0,56,5,
+        1,0,0,0,57,58,6,3,-1,0,58,59,5,39,0,0,59,60,3,6,3,0,60,61,5,40,0,
+        0,61,66,1,0,0,0,62,66,3,8,4,0,63,64,5,10,0,0,64,66,3,6,3,3,65,57,
+        1,0,0,0,65,62,1,0,0,0,65,63,1,0,0,0,66,75,1,0,0,0,67,68,10,2,0,0,
+        68,69,5,8,0,0,69,74,3,6,3,3,70,71,10,1,0,0,71,72,5,9,0,0,72,74,3,
+        6,3,2,73,67,1,0,0,0,73,70,1,0,0,0,74,77,1,0,0,0,75,73,1,0,0,0,75,
+        76,1,0,0,0,76,7,1,0,0,0,77,75,1,0,0,0,78,79,3,12,6,0,79,80,3,10,
+        5,0,80,81,3,12,6,0,81,87,1,0,0,0,82,83,3,12,6,0,83,84,5,13,0,0,84,
+        85,7,1,0,0,85,87,1,0,0,0,86,78,1,0,0,0,86,82,1,0,0,0,87,9,1,0,0,
+        0,88,89,7,2,0,0,89,11,1,0,0,0,90,106,3,16,8,0,91,106,5,50,0,0,92,
+        106,3,20,10,0,93,102,5,41,0,0,94,99,3,14,7,0,95,96,5,43,0,0,96,98,
+        3,14,7,0,97,95,1,0,0,0,98,101,1,0,0,0,99,97,1,0,0,0,99,100,1,0,0,
+        0,100,103,1,0,0,0,101,99,1,0,0,0,102,94,1,0,0,0,102,103,1,0,0,0,
+        103,104,1,0,0,0,104,106,5,42,0,0,105,90,1,0,0,0,105,91,1,0,0,0,105,
+        92,1,0,0,0,105,93,1,0,0,0,106,13,1,0,0,0,107,110,3,16,8,0,108,110,
+        5,50,0,0,109,107,1,0,0,0,109,108,1,0,0,0,110,15,1,0,0,0,111,114,
+        3,18,9,0,112,115,5,49,0,0,113,115,5,47,0,0,114,112,1,0,0,0,114,113,
+        1,0,0,0,114,115,1,0,0,0,115,17,1,0,0,0,116,118,5,46,0,0,117,116,
+        1,0,0,0,117,118,1,0,0,0,118,119,1,0,0,0,119,120,5,48,0,0,120,19,
+        1,0,0,0,121,124,5,49,0,0,122,123,5,45,0,0,123,125,5,49,0,0,124,122,
+        1,0,0,0,125,126,1,0,0,0,126,124,1,0,0,0,126,127,1,0,0,0,127,21,1,
+        0,0,0,128,129,5,18,0,0,129,130,5,50,0,0,130,131,5,16,0,0,131,132,
+        3,24,12,0,132,133,5,44,0,0,133,157,1,0,0,0,134,135,5,19,0,0,135,
+        136,5,50,0,0,136,157,5,44,0,0,137,138,5,20,0,0,138,141,5,50,0,0,
+        139,140,5,17,0,0,140,142,5,50,0,0,141,139,1,0,0,0,141,142,1,0,0,
+        0,142,143,1,0,0,0,143,157,5,44,0,0,144,145,5,21,0,0,145,146,5,50,
+        0,0,146,157,5,44,0,0,147,148,5,22,0,0,148,149,5,50,0,0,149,157,5,
+        44,0,0,150,151,5,23,0,0,151,152,5,50,0,0,152,157,5,44,0,0,153,154,
+        5,24,0,0,154,155,5,50,0,0,155,157,5,44,0,0,156,128,1,0,0,0,156,134,
+        1,0,0,0,156,137,1,0,0,0,156,144,1,0,0,0,156,147,1,0,0,0,156,150,
+        1,0,0,0,156,153,1,0,0,0,157,23,1,0,0,0,158,159,7,3,0,0,159,25,1,
+        0,0,0,17,29,39,45,51,65,73,75,86,99,102,105,109,114,117,126,141,
+        156
     ]
 
 class ClinicRulesParser ( Parser ):
@@ -81,25 +81,24 @@ class ClinicRulesParser ( Parser ):
     literalNames = [ "<INVALID>", "'rule'", "'priority'", "'once'", "'on'", 
                      "'when'", "'then'", "'end'", "'and'", "'or'", "'not'", 
                      "'in'", "'contains'", "'is'", "'known'", "'unknown'", 
-                     "'true'", "'false'", "'severity'", "'because'", "'flag'", 
-                     "'inject_prompt'", "'require_test'", "'deny_test'", 
-                     "'block_diagnosis'", "'stop_consultation'", "'log'", 
-                     "'low'", "'medium'", "'high'", "'critical'", "'CASE_START'", 
-                     "'DOCTOR_TURN'", "'TEST_RESULT'", "'DIAGNOSIS'", "'=='", 
-                     "'!='", "'<='", "'>='", "'<'", "'>'", "'('", "')'", 
-                     "'['", "']'", "','", "';'", "'.'", "'-'", "'%'" ]
+                     "'severity'", "'because'", "'flag'", "'inject_prompt'", 
+                     "'require_test'", "'deny_test'", "'block_diagnosis'", 
+                     "'stop_consultation'", "'log'", "'low'", "'medium'", 
+                     "'high'", "'critical'", "'CASE_START'", "'DOCTOR_TURN'", 
+                     "'TEST_RESULT'", "'DIAGNOSIS'", "'=='", "'!='", "'<='", 
+                     "'>='", "'<'", "'>'", "'('", "')'", "'['", "']'", "','", 
+                     "';'", "'.'", "'-'", "'%'" ]
 
     symbolicNames = [ "<INVALID>", "RULE", "PRIORITY", "ONCE", "ON", "WHEN", 
                       "THEN", "END", "AND", "OR", "NOT", "IN", "CONTAINS", 
-                      "IS", "KNOWN", "UNKNOWN", "TRUE", "FALSE", "SEVERITY", 
-                      "BECAUSE", "FLAG", "INJECT_PROMPT", "REQUIRE_TEST", 
-                      "DENY_TEST", "BLOCK_DIAGNOSIS", "STOP_CONSULTATION", 
-                      "LOG", "LOW", "MEDIUM", "HIGH", "CRITICAL", "CASE_START", 
-                      "DOCTOR_TURN", "TEST_RESULT", "DIAGNOSIS", "EQ", "NEQ", 
-                      "LE", "GE", "LT", "GT", "LPAREN", "RPAREN", "LBRACK", 
-                      "RBRACK", "COMMA", "SEMI", "DOT", "MINUS", "PERCENT", 
-                      "NUMBER", "ID", "STRING", "LINE_COMMENT", "BLOCK_COMMENT", 
-                      "WS", "ERROR_CHAR" ]
+                      "IS", "KNOWN", "UNKNOWN", "SEVERITY", "BECAUSE", "FLAG", 
+                      "INJECT_PROMPT", "REQUIRE_TEST", "DENY_TEST", "BLOCK_DIAGNOSIS", 
+                      "STOP_CONSULTATION", "LOG", "LOW", "MEDIUM", "HIGH", 
+                      "CRITICAL", "CASE_START", "DOCTOR_TURN", "TEST_RESULT", 
+                      "DIAGNOSIS", "EQ", "NEQ", "LE", "GE", "LT", "GT", 
+                      "LPAREN", "RPAREN", "LBRACK", "RBRACK", "COMMA", "SEMI", 
+                      "DOT", "MINUS", "PERCENT", "NUMBER", "ID", "STRING", 
+                      "LINE_COMMENT", "BLOCK_COMMENT", "WS", "ERROR_CHAR" ]
 
     RULE_program = 0
     RULE_ruleDecl = 1
@@ -135,47 +134,45 @@ class ClinicRulesParser ( Parser ):
     IS=13
     KNOWN=14
     UNKNOWN=15
-    TRUE=16
-    FALSE=17
-    SEVERITY=18
-    BECAUSE=19
-    FLAG=20
-    INJECT_PROMPT=21
-    REQUIRE_TEST=22
-    DENY_TEST=23
-    BLOCK_DIAGNOSIS=24
-    STOP_CONSULTATION=25
-    LOG=26
-    LOW=27
-    MEDIUM=28
-    HIGH=29
-    CRITICAL=30
-    CASE_START=31
-    DOCTOR_TURN=32
-    TEST_RESULT=33
-    DIAGNOSIS=34
-    EQ=35
-    NEQ=36
-    LE=37
-    GE=38
-    LT=39
-    GT=40
-    LPAREN=41
-    RPAREN=42
-    LBRACK=43
-    RBRACK=44
-    COMMA=45
-    SEMI=46
-    DOT=47
-    MINUS=48
-    PERCENT=49
-    NUMBER=50
-    ID=51
-    STRING=52
-    LINE_COMMENT=53
-    BLOCK_COMMENT=54
-    WS=55
-    ERROR_CHAR=56
+    SEVERITY=16
+    BECAUSE=17
+    FLAG=18
+    INJECT_PROMPT=19
+    REQUIRE_TEST=20
+    DENY_TEST=21
+    BLOCK_DIAGNOSIS=22
+    STOP_CONSULTATION=23
+    LOG=24
+    LOW=25
+    MEDIUM=26
+    HIGH=27
+    CRITICAL=28
+    CASE_START=29
+    DOCTOR_TURN=30
+    TEST_RESULT=31
+    DIAGNOSIS=32
+    EQ=33
+    NEQ=34
+    LE=35
+    GE=36
+    LT=37
+    GT=38
+    LPAREN=39
+    RPAREN=40
+    LBRACK=41
+    RBRACK=42
+    COMMA=43
+    SEMI=44
+    DOT=45
+    MINUS=46
+    PERCENT=47
+    NUMBER=48
+    ID=49
+    STRING=50
+    LINE_COMMENT=51
+    BLOCK_COMMENT=52
+    WS=53
+    ERROR_CHAR=54
 
     def __init__(self, input:TokenStream, output:TextIO = sys.stdout):
         super().__init__(input, output)
@@ -371,7 +368,7 @@ class ClinicRulesParser ( Parser ):
                 self.state = 51 
                 self._errHandler.sync(self)
                 _la = self._input.LA(1)
-                if not ((((_la) & ~0x3f) == 0 and ((1 << _la) & 133169152) != 0)):
+                if not ((((_la) & ~0x3f) == 0 and ((1 << _la) & 33292288) != 0)):
                     break
 
             self.state = 53
@@ -433,7 +430,7 @@ class ClinicRulesParser ( Parser ):
             self.enterOuterAlt(localctx, 1)
             self.state = 55
             _la = self._input.LA(1)
-            if not((((_la) & ~0x3f) == 0 and ((1 << _la) & 32212254720) != 0)):
+            if not((((_la) & ~0x3f) == 0 and ((1 << _la) & 8053063680) != 0)):
                 self._errHandler.recoverInline(self)
             else:
                 self._errHandler.reportMatch(self)
@@ -617,7 +614,7 @@ class ClinicRulesParser ( Parser ):
             self.state = 65
             self._errHandler.sync(self)
             token = self._input.LA(1)
-            if token in [41]:
+            if token in [39]:
                 localctx = ClinicRulesParser.ParenConditionContext(self, localctx)
                 self._ctx = localctx
                 _prevctx = localctx
@@ -629,7 +626,7 @@ class ClinicRulesParser ( Parser ):
                 self.state = 60
                 self.match(ClinicRulesParser.RPAREN)
                 pass
-            elif token in [16, 17, 43, 48, 50, 51, 52]:
+            elif token in [41, 46, 48, 49, 50]:
                 localctx = ClinicRulesParser.ComparisonConditionContext(self, localctx)
                 self._ctx = localctx
                 _prevctx = localctx
@@ -889,7 +886,7 @@ class ClinicRulesParser ( Parser ):
             self.enterOuterAlt(localctx, 1)
             self.state = 88
             _la = self._input.LA(1)
-            if not((((_la) & ~0x3f) == 0 and ((1 << _la) & 2164663523328) != 0)):
+            if not((((_la) & ~0x3f) == 0 and ((1 << _la) & 541165885440) != 0)):
                 self._errHandler.recoverInline(self)
             else:
                 self._errHandler.reportMatch(self)
@@ -918,32 +915,6 @@ class ClinicRulesParser ( Parser ):
         def copyFrom(self, ctx:ParserRuleContext):
             super().copyFrom(ctx)
 
-
-
-    class BoolOperandContext(OperandContext):
-
-        def __init__(self, parser, ctx:ParserRuleContext): # actually a ClinicRulesParser.OperandContext
-            super().__init__(parser)
-            self.copyFrom(ctx)
-
-        def TRUE(self):
-            return self.getToken(ClinicRulesParser.TRUE, 0)
-        def FALSE(self):
-            return self.getToken(ClinicRulesParser.FALSE, 0)
-
-        def enterRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "enterBoolOperand" ):
-                listener.enterBoolOperand(self)
-
-        def exitRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "exitBoolOperand" ):
-                listener.exitBoolOperand(self)
-
-        def accept(self, visitor:ParseTreeVisitor):
-            if hasattr( visitor, "visitBoolOperand" ):
-                return visitor.visitBoolOperand(self)
-            else:
-                return visitor.visitChildren(self)
 
 
     class StringOperandContext(OperandContext):
@@ -1064,64 +1035,53 @@ class ClinicRulesParser ( Parser ):
         self.enterRule(localctx, 12, self.RULE_operand)
         self._la = 0 # Token type
         try:
-            self.state = 106
+            self.state = 105
             self._errHandler.sync(self)
             token = self._input.LA(1)
-            if token in [48, 50]:
+            if token in [46, 48]:
                 localctx = ClinicRulesParser.QuantityOperandContext(self, localctx)
                 self.enterOuterAlt(localctx, 1)
                 self.state = 90
                 self.quantity()
                 pass
-            elif token in [52]:
+            elif token in [50]:
                 localctx = ClinicRulesParser.StringOperandContext(self, localctx)
                 self.enterOuterAlt(localctx, 2)
                 self.state = 91
                 self.match(ClinicRulesParser.STRING)
                 pass
-            elif token in [16, 17]:
-                localctx = ClinicRulesParser.BoolOperandContext(self, localctx)
+            elif token in [49]:
+                localctx = ClinicRulesParser.PathOperandContext(self, localctx)
                 self.enterOuterAlt(localctx, 3)
                 self.state = 92
-                _la = self._input.LA(1)
-                if not(_la==16 or _la==17):
-                    self._errHandler.recoverInline(self)
-                else:
-                    self._errHandler.reportMatch(self)
-                    self.consume()
-                pass
-            elif token in [51]:
-                localctx = ClinicRulesParser.PathOperandContext(self, localctx)
-                self.enterOuterAlt(localctx, 4)
-                self.state = 93
                 self.path()
                 pass
-            elif token in [43]:
+            elif token in [41]:
                 localctx = ClinicRulesParser.ListOperandContext(self, localctx)
-                self.enterOuterAlt(localctx, 5)
-                self.state = 94
+                self.enterOuterAlt(localctx, 4)
+                self.state = 93
                 self.match(ClinicRulesParser.LBRACK)
-                self.state = 103
+                self.state = 102
                 self._errHandler.sync(self)
                 _la = self._input.LA(1)
-                if (((_la) & ~0x3f) == 0 and ((1 << _la) & 5910974510923776) != 0):
-                    self.state = 95
+                if (((_la) & ~0x3f) == 0 and ((1 << _la) & 1477743627730944) != 0):
+                    self.state = 94
                     self.literal()
-                    self.state = 100
+                    self.state = 99
                     self._errHandler.sync(self)
                     _la = self._input.LA(1)
-                    while _la==45:
-                        self.state = 96
+                    while _la==43:
+                        self.state = 95
                         self.match(ClinicRulesParser.COMMA)
-                        self.state = 97
+                        self.state = 96
                         self.literal()
-                        self.state = 102
+                        self.state = 101
                         self._errHandler.sync(self)
                         _la = self._input.LA(1)
 
 
 
-                self.state = 105
+                self.state = 104
                 self.match(ClinicRulesParser.RBRACK)
                 pass
             else:
@@ -1175,17 +1135,17 @@ class ClinicRulesParser ( Parser ):
         localctx = ClinicRulesParser.LiteralContext(self, self._ctx, self.state)
         self.enterRule(localctx, 14, self.RULE_literal)
         try:
-            self.state = 110
+            self.state = 109
             self._errHandler.sync(self)
             token = self._input.LA(1)
-            if token in [48, 50]:
+            if token in [46, 48]:
                 self.enterOuterAlt(localctx, 1)
-                self.state = 108
+                self.state = 107
                 self.quantity()
                 pass
-            elif token in [52]:
+            elif token in [50]:
                 self.enterOuterAlt(localctx, 2)
-                self.state = 109
+                self.state = 108
                 self.match(ClinicRulesParser.STRING)
                 pass
             else:
@@ -1244,17 +1204,17 @@ class ClinicRulesParser ( Parser ):
         self.enterRule(localctx, 16, self.RULE_quantity)
         try:
             self.enterOuterAlt(localctx, 1)
-            self.state = 112
+            self.state = 111
             self.signedNumber()
-            self.state = 115
+            self.state = 114
             self._errHandler.sync(self)
             la_ = self._interp.adaptivePredict(self._input,12,self._ctx)
             if la_ == 1:
-                self.state = 113
+                self.state = 112
                 localctx.unit = self.match(ClinicRulesParser.ID)
 
             elif la_ == 2:
-                self.state = 114
+                self.state = 113
                 self.match(ClinicRulesParser.PERCENT)
 
 
@@ -1307,15 +1267,15 @@ class ClinicRulesParser ( Parser ):
         self._la = 0 # Token type
         try:
             self.enterOuterAlt(localctx, 1)
-            self.state = 118
+            self.state = 117
             self._errHandler.sync(self)
             _la = self._input.LA(1)
-            if _la==48:
-                self.state = 117
+            if _la==46:
+                self.state = 116
                 self.match(ClinicRulesParser.MINUS)
 
 
-            self.state = 120
+            self.state = 119
             self.match(ClinicRulesParser.NUMBER)
         except RecognitionException as re:
             localctx.exception = re
@@ -1371,21 +1331,21 @@ class ClinicRulesParser ( Parser ):
         self.enterRule(localctx, 20, self.RULE_path)
         try:
             self.enterOuterAlt(localctx, 1)
-            self.state = 122
+            self.state = 121
             self.match(ClinicRulesParser.ID)
-            self.state = 125 
+            self.state = 124 
             self._errHandler.sync(self)
             _alt = 1
             while _alt!=2 and _alt!=ATN.INVALID_ALT_NUMBER:
                 if _alt == 1:
-                    self.state = 123
+                    self.state = 122
                     self.match(ClinicRulesParser.DOT)
-                    self.state = 124
+                    self.state = 123
                     self.match(ClinicRulesParser.ID)
 
                 else:
                     raise NoViableAltException(self)
-                self.state = 127 
+                self.state = 126 
                 self._errHandler.sync(self)
                 _alt = self._interp.adaptivePredict(self._input,14,self._ctx)
 
@@ -1636,91 +1596,91 @@ class ClinicRulesParser ( Parser ):
         self.enterRule(localctx, 22, self.RULE_action)
         self._la = 0 # Token type
         try:
-            self.state = 157
+            self.state = 156
             self._errHandler.sync(self)
             token = self._input.LA(1)
-            if token in [20]:
+            if token in [18]:
                 localctx = ClinicRulesParser.FlagActionContext(self, localctx)
                 self.enterOuterAlt(localctx, 1)
-                self.state = 129
+                self.state = 128
                 self.match(ClinicRulesParser.FLAG)
-                self.state = 130
+                self.state = 129
                 localctx.message = self.match(ClinicRulesParser.STRING)
-                self.state = 131
+                self.state = 130
                 self.match(ClinicRulesParser.SEVERITY)
-                self.state = 132
+                self.state = 131
                 self.level()
-                self.state = 133
+                self.state = 132
                 self.match(ClinicRulesParser.SEMI)
                 pass
-            elif token in [21]:
+            elif token in [19]:
                 localctx = ClinicRulesParser.InjectPromptActionContext(self, localctx)
                 self.enterOuterAlt(localctx, 2)
-                self.state = 135
+                self.state = 134
                 self.match(ClinicRulesParser.INJECT_PROMPT)
-                self.state = 136
+                self.state = 135
                 localctx.message = self.match(ClinicRulesParser.STRING)
-                self.state = 137
+                self.state = 136
                 self.match(ClinicRulesParser.SEMI)
                 pass
-            elif token in [22]:
+            elif token in [20]:
                 localctx = ClinicRulesParser.RequireTestActionContext(self, localctx)
                 self.enterOuterAlt(localctx, 3)
-                self.state = 138
+                self.state = 137
                 self.match(ClinicRulesParser.REQUIRE_TEST)
-                self.state = 139
+                self.state = 138
                 localctx.test = self.match(ClinicRulesParser.STRING)
-                self.state = 142
+                self.state = 141
                 self._errHandler.sync(self)
                 _la = self._input.LA(1)
-                if _la==19:
-                    self.state = 140
+                if _la==17:
+                    self.state = 139
                     self.match(ClinicRulesParser.BECAUSE)
-                    self.state = 141
+                    self.state = 140
                     localctx.message = self.match(ClinicRulesParser.STRING)
 
 
+                self.state = 143
+                self.match(ClinicRulesParser.SEMI)
+                pass
+            elif token in [21]:
+                localctx = ClinicRulesParser.DenyTestActionContext(self, localctx)
+                self.enterOuterAlt(localctx, 4)
                 self.state = 144
+                self.match(ClinicRulesParser.DENY_TEST)
+                self.state = 145
+                localctx.message = self.match(ClinicRulesParser.STRING)
+                self.state = 146
+                self.match(ClinicRulesParser.SEMI)
+                pass
+            elif token in [22]:
+                localctx = ClinicRulesParser.BlockDiagnosisActionContext(self, localctx)
+                self.enterOuterAlt(localctx, 5)
+                self.state = 147
+                self.match(ClinicRulesParser.BLOCK_DIAGNOSIS)
+                self.state = 148
+                localctx.message = self.match(ClinicRulesParser.STRING)
+                self.state = 149
                 self.match(ClinicRulesParser.SEMI)
                 pass
             elif token in [23]:
-                localctx = ClinicRulesParser.DenyTestActionContext(self, localctx)
-                self.enterOuterAlt(localctx, 4)
-                self.state = 145
-                self.match(ClinicRulesParser.DENY_TEST)
-                self.state = 146
+                localctx = ClinicRulesParser.StopActionContext(self, localctx)
+                self.enterOuterAlt(localctx, 6)
+                self.state = 150
+                self.match(ClinicRulesParser.STOP_CONSULTATION)
+                self.state = 151
                 localctx.message = self.match(ClinicRulesParser.STRING)
-                self.state = 147
+                self.state = 152
                 self.match(ClinicRulesParser.SEMI)
                 pass
             elif token in [24]:
-                localctx = ClinicRulesParser.BlockDiagnosisActionContext(self, localctx)
-                self.enterOuterAlt(localctx, 5)
-                self.state = 148
-                self.match(ClinicRulesParser.BLOCK_DIAGNOSIS)
-                self.state = 149
-                localctx.message = self.match(ClinicRulesParser.STRING)
-                self.state = 150
-                self.match(ClinicRulesParser.SEMI)
-                pass
-            elif token in [25]:
-                localctx = ClinicRulesParser.StopActionContext(self, localctx)
-                self.enterOuterAlt(localctx, 6)
-                self.state = 151
-                self.match(ClinicRulesParser.STOP_CONSULTATION)
-                self.state = 152
-                localctx.message = self.match(ClinicRulesParser.STRING)
-                self.state = 153
-                self.match(ClinicRulesParser.SEMI)
-                pass
-            elif token in [26]:
                 localctx = ClinicRulesParser.LogActionContext(self, localctx)
                 self.enterOuterAlt(localctx, 7)
-                self.state = 154
+                self.state = 153
                 self.match(ClinicRulesParser.LOG)
-                self.state = 155
+                self.state = 154
                 localctx.message = self.match(ClinicRulesParser.STRING)
-                self.state = 156
+                self.state = 155
                 self.match(ClinicRulesParser.SEMI)
                 pass
             else:
@@ -1781,9 +1741,9 @@ class ClinicRulesParser ( Parser ):
         self._la = 0 # Token type
         try:
             self.enterOuterAlt(localctx, 1)
-            self.state = 159
+            self.state = 158
             _la = self._input.LA(1)
-            if not((((_la) & ~0x3f) == 0 and ((1 << _la) & 2013265920) != 0)):
+            if not((((_la) & ~0x3f) == 0 and ((1 << _la) & 503316480) != 0)):
                 self._errHandler.recoverInline(self)
             else:
                 self._errHandler.reportMatch(self)

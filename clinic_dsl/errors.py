@@ -16,7 +16,7 @@ from antlr4.error.ErrorListener import ErrorListener
 #: Keywords offered as "did you mean" suggestions for misspellings.
 KEYWORDS: tuple[str, ...] = (
     "rule", "priority", "once", "on", "when", "then", "end", "and", "or", "not",
-    "in", "contains", "is", "known", "unknown", "true", "false", "severity", "because",
+    "in", "contains", "is", "known", "unknown", "severity", "because",
     "flag", "inject_prompt", "require_test", "deny_test", "block_diagnosis",
     "stop_consultation", "log", "low", "medium", "high", "critical",
     "CASE_START", "DOCTOR_TURN", "TEST_RESULT", "DIAGNOSIS",
@@ -133,7 +133,7 @@ class CollectingErrorListener(ErrorListener):
             hint = suggest(text)
         if text in ("'", "`"):
             return msg, "strings use double quotes, e.g. \"ECG\""
-        if "expecting {'true', 'false', '[', '-', NUMBER, ID, STRING}" in msg:
+        if "expecting {'[', '-', NUMBER, ID, STRING}" in msg:
             return msg, "a comparison needs a value on both sides, e.g. vitals.heart_rate > 100 bpm"
         if "expecting ';'" in msg or ("missing ';'" in msg):
             hint = hint or "every action must end with ';'"

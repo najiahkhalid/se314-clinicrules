@@ -67,7 +67,6 @@ compOp
 operand
     : quantity                                      # quantityOperand
     | STRING                                        # stringOperand
-    | (TRUE | FALSE)                                # boolOperand
     | path                                          # pathOperand
     | LBRACK (literal (COMMA literal)*)? RBRACK     # listOperand
     ;
@@ -122,8 +121,6 @@ CONTAINS          : 'contains' ;
 IS                : 'is' ;
 KNOWN             : 'known' ;
 UNKNOWN           : 'unknown' ;
-TRUE              : 'true' ;
-FALSE             : 'false' ;
 SEVERITY          : 'severity' ;
 BECAUSE           : 'because' ;
 

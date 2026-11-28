@@ -10,7 +10,7 @@ from __future__ import annotations
 from ..grammar.generated.ClinicRulesParser import ClinicRulesParser
 from ..grammar.generated.ClinicRulesVisitor import ClinicRulesVisitor
 from .nodes import (
-    Action, ActionKind, And, BoolLit, CompOp, Comparison, Condition, Event, FieldPath,
+    Action, ActionKind, And, CompOp, Comparison, Condition, Event, FieldPath,
     KnownCheck, ListLit, Not, Operand, Or, Program, Quantity, Rule, Severity, StringLit,
 )
 
@@ -105,9 +105,6 @@ class AstBuilder(ClinicRulesVisitor):
 
     def visitStringOperand(self, ctx) -> Operand:
         return StringLit(unquote(ctx.STRING().getText()))
-
-    def visitBoolOperand(self, ctx) -> Operand:
-        return BoolLit(ctx.TRUE() is not None)
 
     def visitPathOperand(self, ctx) -> Operand:
         path = ctx.path()

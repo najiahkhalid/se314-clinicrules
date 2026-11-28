@@ -83,13 +83,6 @@ class StringLit:
 
 
 @dataclass(frozen=True)
-class BoolLit:
-    """``true`` / ``false``."""
-
-    value: bool
-
-
-@dataclass(frozen=True)
 class FieldPath:
     """A dotted reference into the evaluation context, e.g. ``vitals.heart_rate``.
 
@@ -125,7 +118,7 @@ class ListLit:
         object.__setattr__(self, "items", tuple(self.items))
 
 
-Operand = Union[Quantity, StringLit, BoolLit, FieldPath, ListLit]
+Operand = Union[Quantity, StringLit, FieldPath, ListLit]
 
 
 # --------------------------------------------------------------- conditions
