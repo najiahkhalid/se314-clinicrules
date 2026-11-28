@@ -1,0 +1,221 @@
+{
+  "sizes": {
+    "MedQA": 107,
+    "MedQA_Ext": 215,
+    "NEJM": 15,
+    "NEJM_Ext": 120,
+    "MIMICIV": "file not distributed"
+  },
+  "rows": [
+    {
+      "rule": "febrile_young_infant",
+      "priority": 100,
+      "MedQA": 0,
+      "MedQA_examples": [],
+      "MedQA_Ext": 0,
+      "MedQA_Ext_examples": [],
+      "NEJM": 0,
+      "NEJM_examples": [],
+      "NEJM_Ext": 0,
+      "NEJM_Ext_examples": [],
+      "MIMICIV": 0,
+      "MIMICIV_examples": []
+    },
+    {
+      "rule": "hypoxaemia",
+      "priority": 95,
+      "MedQA": 2,
+      "MedQA_examples": [
+        77,
+        96
+      ],
+      "MedQA_Ext": 3,
+      "MedQA_Ext_examples": [
+        77,
+        96,
+        138
+      ],
+      "NEJM": 0,
+      "NEJM_examples": [],
+      "NEJM_Ext": 0,
+      "NEJM_Ext_examples": [],
+      "MIMICIV": 0,
+      "MIMICIV_examples": []
+    },
+    {
+      "rule": "adult_hypotension",
+      "priority": 95,
+      "MedQA": 2,
+      "MedQA_examples": [
+        18,
+        93
+      ],
+      "MedQA_Ext": 9,
+      "MedQA_Ext_examples": [
+        18,
+        93,
+        113,
+        138,
+        152
+      ],
+      "NEJM": 0,
+      "NEJM_examples": [],
+      "NEJM_Ext": 0,
+      "NEJM_Ext_examples": [],
+      "MIMICIV": 0,
+      "MIMICIV_examples": []
+    },
+    {
+      "rule": "sirs_screen",
+      "priority": 90,
+      "MedQA": 5,
+      "MedQA_examples": [
+        9,
+        42,
+        58,
+        77,
+        83
+      ],
+      "MedQA_Ext": 21,
+      "MedQA_Ext_examples": [
+        9,
+        42,
+        58,
+        77,
+        83
+      ],
+      "NEJM": 0,
+      "NEJM_examples": [],
+      "NEJM_Ext": 0,
+      "NEJM_Ext_examples": [],
+      "MIMICIV": 0,
+      "MIMICIV_examples": []
+    },
+    {
+      "rule": "qsofa_positive",
+      "priority": 85,
+      "MedQA": 4,
+      "MedQA_examples": [
+        51,
+        66,
+        75,
+        80
+      ],
+      "MedQA_Ext": 10,
+      "MedQA_Ext_examples": [
+        51,
+        66,
+        75,
+        80,
+        118
+      ],
+      "NEJM": 0,
+      "NEJM_examples": [],
+      "NEJM_Ext": 0,
+      "NEJM_Ext_examples": [],
+      "MIMICIV": 0,
+      "MIMICIV_examples": []
+    },
+    {
+      "rule": "hypertensive_crisis",
+      "priority": 80,
+      "MedQA": 0,
+      "MedQA_examples": [],
+      "MedQA_Ext": 1,
+      "MedQA_Ext_examples": [
+        214
+      ],
+      "NEJM": 0,
+      "NEJM_examples": [],
+      "NEJM_Ext": 0,
+      "NEJM_Ext_examples": [],
+      "MIMICIV": 0,
+      "MIMICIV_examples": []
+    },
+    {
+      "rule": "hyperpyrexia",
+      "priority": 75,
+      "MedQA": 0,
+      "MedQA_examples": [],
+      "MedQA_Ext": 3,
+      "MedQA_Ext_examples": [
+        144,
+        179,
+        205
+      ],
+      "NEJM": 0,
+      "NEJM_examples": [],
+      "NEJM_Ext": 0,
+      "NEJM_Ext_examples": [],
+      "MIMICIV": 0,
+      "MIMICIV_examples": []
+    },
+    {
+      "rule": "chest_pain_needs_ecg",
+      "priority": 70,
+      "MedQA": 2,
+      "MedQA_examples": [
+        77,
+        93
+      ],
+      "MedQA_Ext": 8,
+      "MedQA_Ext_examples": [
+        77,
+        93,
+        136,
+        155,
+        156
+      ],
+      "NEJM": 0,
+      "NEJM_examples": [],
+      "NEJM_Ext": 3,
+      "NEJM_Ext_examples": [
+        51,
+        62,
+        86
+      ],
+      "MIMICIV": 0,
+      "MIMICIV_examples": []
+    },
+    {
+      "rule": "adult_tachycardia",
+      "priority": 60,
+      "MedQA": 8,
+      "MedQA_examples": [
+        9,
+        12,
+        18,
+        49,
+        58
+      ],
+      "MedQA_Ext": 25,
+      "MedQA_Ext_examples": [
+        9,
+        12,
+        18,
+        49,
+        58
+      ],
+      "NEJM": 0,
+      "NEJM_examples": [],
+      "NEJM_Ext": 0,
+      "NEJM_Ext_examples": [],
+      "MIMICIV": 0,
+      "MIMICIV_examples": []
+    },
+    {
+      "rule": "doctor_bias_mitigation",
+      "priority": 40,
+      "MedQA": 0,
+      "MedQA_examples": [],
+      "MedQA_Ext": 0,
+      "MedQA_Ext_examples": [],
+      "NEJM": 0,
+      "NEJM_examples": [],
+      "NEJM_Ext": 0,
+      "NEJM_Ext_examples": [],
+      "MIMICIV": 0,
+      "MIMICIV_examples": []
+    }
+  ]
+}

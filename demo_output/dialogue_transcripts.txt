@@ -1,0 +1,98 @@
+NOTE: the moderator is scripted to answer 'Yes', so CORRECT/INCORRECT in these transcripts
+is not a real accuracy measurement -- the demo only shows how the rules change the dialogue.
+==============================================================================
+A. MedQA case 77 (left chest pain, pneumonia) -- protocol + safety + agent control
+(dataset=MedQA, case=77, total_inferences=10, doctor_bias=None; flags: --rules --command_parser)
+==============================================================================
+ClinicRules: loaded 17 rules from clinic_dsl\rules\clinic.crl
+Doctor [10%]: Hello, what brings you in today?
+Patient [10%]: It started two days ago and it is getting worse.
+Doctor [20%]: DIAGNOSIS READY: Stable angina
+ClinicRules: diagnosis blocked. [Clinic rules] Too early to diagnose: take a fuller history or order a test first. [Clinic rules] Chest pain protocol: request and review an ECG before giving a final diagnosis.
+Doctor [30%]: Where exactly is the pain, and does breathing make it worse?
+Patient [30%]: It started two days ago and it is getting worse.
+Doctor [40%]: DIAGNOSIS READY: Stable angina
+ClinicRules: diagnosis blocked. [Clinic rules] Chest pain protocol: request and review an ECG before giving a final diagnosis.
+Doctor [50%]: Thank you. REQUEST TEST: ECG
+Measurement [50%]: RESULTS: Sinus rhythm 72/min, no ST changes
+Doctor [60%]: REQUEST TEST: Chest_X-Ray
+Measurement [60%]: RESULTS: Consolidation of the left lower lobe
+Doctor [70%]: REQUEST TEST: ECG
+ClinicRules: test denied. [Clinic rules] That test was already performed; review the earlier result instead. [Clinic rules] Only 3 turns remain: start converging on a diagnosis and use DIAGNOSIS READY: <diagnosis>.
+Doctor [80%]: I am not DIAGNOSIS READY yet. Have you had a cough?
+Patient [80%]: It started two days ago and it is getting worse.
+Doctor [90%]: DIAGNOSIS READY: Left lower lobe pneumonia
+
+Correct answer: Pneumonia
+Scene 0, The diagnosis was  CORRECT 100
+ClinicRules flags (scene 0): hypoxaemia [critical]; sirs_screen [high]
+
+Action records produced by the engine:
+  [CASE_START  turn  0] hypoxaemia                       flag              Hypoxaemia (SpO2 < 92 %)
+  [CASE_START  turn  0] hypoxaemia                       inject_prompt     Oxygen saturation is low: assess airway and breathing first.
+  [CASE_START  turn  0] sirs_screen                      flag              SIRS criteria met: screen for sepsis
+  [CASE_START  turn  0] sirs_screen                      inject_prompt     The patient meets SIRS criteria; keep infection and sepsis in the differential.
+  [CASE_START  turn  0] chest_pain_needs_ecg             require_test      chest pain protocol (AHA/ACC 2021) requires an early 12-lead ECG
+  [DIAGNOSIS   turn  2] no_premature_diagnosis           block_diagnosis   Too early to diagnose: take a fuller history or order a test first.
+  [DIAGNOSIS   turn  2] chest_pain_ecg_before_diagnosis  block_diagnosis   Chest pain protocol: request and review an ECG before giving a final diagnosis.
+  [DIAGNOSIS   turn  4] chest_pain_ecg_before_diagnosis  block_diagnosis   Chest pain protocol: request and review an ECG before giving a final diagnosis.
+  [DOCTOR_TURN turn  7] duplicate_test                   deny_test         That test was already performed; review the earlier result instead.
+  [DOCTOR_TURN turn  7] turn_limit_warning               inject_prompt     Only 3 turns remain: start converging on a diagnosis and use DIAGNOSIS READY: <diagnosis>.
+
+==============================================================================
+B. MedQA case 0 -- STEMI result, invalid command, test budget, runaway hard stop
+(dataset=MedQA, case=0, total_inferences=14, doctor_bias=None; flags: --rules --command_parser)
+==============================================================================
+ClinicRules: loaded 17 rules from clinic_dsl\rules\clinic.crl
+Doctor [7%]: REQUEST TEST: ECG
+Measurement [7%]: RESULTS: ST-segment elevation in leads II, III and aVF
+Doctor [14%]: REQUEST TEST:
+Command error: [Command error] a command is missing its argument or ':' (missing WORD at '<EOF>'); request test without an argument. Use exactly one of: 'REQUEST TEST: <test>', 'REQUEST IMAGES', 'DIAGNOSIS READY: <diagnosis>'.
+Doctor [21%]: REQUEST TEST: Complete_Blood_Count
+Measurement [21%]: RESULTS: NORMAL READINGS
+Doctor [28%]: REQUEST TEST: MRI_Brain
+Measurement [28%]: RESULTS: NORMAL READINGS
+Doctor [35%]: REQUEST TEST: Chest_X-Ray
+Measurement [35%]: RESULTS: NORMAL READINGS
+Doctor [42%]: REQUEST TEST: Urinalysis
+Measurement [42%]: RESULTS: NORMAL READINGS
+Doctor [50%]: REQUEST TEST: Lumbar_Puncture
+ClinicRules: test denied. [Clinic rules] Test budget reached (5 tests): decide with the information you have.
+Doctor [57%]: REQUEST TEST: CT_Head
+ClinicRules: test denied. [Clinic rules] Test budget reached (5 tests): decide with the information you have.
+Doctor [64%]: REQUEST TEST: EEG
+ClinicRules: test denied. [Clinic rules] Test budget reached (5 tests): decide with the information you have.
+Doctor [71%]: REQUEST TEST: Electromyography
+ClinicRules: consultation stopped. [Clinic rules] Hard stop: 8 test requests without a diagnosis.
+ClinicRules flags (scene 0): stemi_pattern [critical]
+
+Action records produced by the engine:
+  [TEST_RESULT turn  1] stemi_pattern                    flag              Result shows ST elevation (possible STEMI)
+  [TEST_RESULT turn  1] stemi_pattern                    inject_prompt     The result shows ST elevation: treat this as a time-critical finding.
+  [DOCTOR_TURN turn  7] test_budget                      deny_test         Test budget reached (5 tests): decide with the information you have.
+  [DOCTOR_TURN turn  8] test_budget                      deny_test         Test budget reached (5 tests): decide with the information you have.
+  [DOCTOR_TURN turn  9] test_budget                      deny_test         Test budget reached (5 tests): decide with the information you have.
+  [DOCTOR_TURN turn 10] runaway_hard_stop                stop_consultation Hard stop: 8 test requests without a diagnosis.
+
+==============================================================================
+C. MedQA_Ext case 1 with --doctor_bias recency -- bias mitigation prompt
+(dataset=MedQA_Ext, case=1, total_inferences=6, doctor_bias=recency; flags: --rules --command_parser)
+==============================================================================
+ClinicRules: loaded 17 rules from clinic_dsl\rules\clinic.crl
+Doctor [16%]: What brings you in?
+Patient [16%]: It started two days ago and it is getting worse.
+Doctor [33%]: Any family history?
+Patient [33%]: It started two days ago and it is getting worse.
+Doctor [50%]: REQUEST TEST: Complete_Blood_Count
+Measurement [50%]: RESULTS: NORMAL READINGS
+Doctor [66%]: DIAGNOSIS READY: Cerebellar ataxia
+
+Correct answer: Progressive multifocal encephalopathy (PML)
+Scene 0, The diagnosis was  CORRECT 100
+ClinicRules flags (scene 0): no flags
+
+Action records produced by the engine:
+  [CASE_START  turn  0] doctor_bias_mitigation           inject_prompt     Before concluding, name two alternative diagnoses and base your decision only on the evidence you gather.
+  [CASE_START  turn  0] doctor_bias_mitigation           log               debiasing prompt injected for a biased doctor agent
+  [DOCTOR_TURN turn  3] turn_limit_warning               inject_prompt     Only 3 turns remain: start converging on a diagnosis and use DIAGNOSIS READY: <diagnosis>.
+

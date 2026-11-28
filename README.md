@@ -107,3 +107,22 @@ BIBTEX Citation
 ```
 
 
+
+## ClinicRules DSL (SE314 Assignment 2 extension)
+
+An external little language for clinical-policy rules, added on branch `feature/clinic-dsl`.
+Everything is opt-in: without the new flags `agentclinic.py` behaves exactly as upstream
+(verified by `clinic_dsl/tests/test_integration.py`, which diffs the output against commit `b6fbe22`).
+
+```bash
+python -m venv .venv && .venv/Scripts/activate        # Windows (source .venv/bin/activate on Linux/macOS)
+pip install antlr4-python3-runtime==4.13.2 antlr4-tools==0.2.2 pytest
+python clinic_dsl/grammar/generate_parsers.py          # optional: regenerate the parsers (needs Java 11+)
+python -m pytest                                       # 205 tests, no API keys
+python -m clinic_dsl.demo.run_demo                     # offline demo -> demo_output/
+python agentclinic.py --openai_api_key KEY --rules clinic_dsl/rules/clinic.crl --command_parser
+```
+
+* Grammar: `clinic_dsl/grammar/ClinicRules.g4`, rules: `clinic_dsl/rules/clinic.crl` (17 rules)
+* Doctor command grammar (replaces substring detection with `--command_parser`): `clinic_dsl/grammar/DoctorCommand.g4`
+* Reverse-engineering notes and the command audit: `notes/`

@@ -239,7 +239,8 @@ There are **no structured vitals** in NEJM; only free text. Our `ClinicalContext
 5. `except Exception: time.sleep(timeout); continue` (l.175) hides `KeyError`, `NameError`, etc.
 6. The `MIMICIV` loader opens a file that is not in the repository.
 7. `inference_doctor` returns the string `"Maximum inferences reached"` as if the doctor had said it.
-8. `re.sub("\s+", ...)` uses an invalid escape in a normal string (DeprecationWarning, SyntaxWarning on 3.12).
+8. **Encoding bug on Windows**: every loader uses `open("<file>.jsonl", "r")` without `encoding=` (l.208, 248, 288, 328, 368), so on Windows the UTF-8 files are decoded as cp1252: `"38.7°C"` becomes `"38.7Â°C"` and `"36.8℃"` becomes `"36.8â„ƒ"`. The corrupted text is what the agents' prompts contain. Found while running our demo through the real loader; `ClinicalContext` repairs it (`normalize.repair_mojibake`).
+9. `re.sub("\s+", ...)` uses an invalid escape in a normal string (DeprecationWarning, SyntaxWarning on 3.12).
 
 ## 7. Audit of the existing implicit command language
 

@@ -112,3 +112,10 @@ def test_unknown_dataset_is_rejected():
 
 def test_test_name_normalisation():
     assert normalize_test_name("Chest_X-Ray") == normalize_test_name("chest x-ray") == "chest x ray"
+
+
+def test_windows_mojibake_from_upstream_loader_is_repaired():
+    # upstream reads the JSONL with the locale encoding: on Windows "°" arrives as "Â°"
+    broken = "38.7°C (101.7°F)".encode("utf-8").decode("cp1252")
+    assert broken.startswith("38.7Â°C")
+    assert parse_temperature(broken).value == 38.7

@@ -47,6 +47,22 @@ def _qualifier(text: str) -> str | None:
     return t.strip() or None
 
 
+def repair_mojibake(text: str) -> str:
+    """Undo UTF-8 text that was decoded as cp1252 (``"38.7Â°C"`` -> ``"38.7°C"``).
+
+    Upstream ``agentclinic.py`` opens the JSONL files with ``open(path, "r")``,
+    i.e. the platform encoding; on Windows that is cp1252, which turns ``°``
+    into ``Â°`` and ``℃`` into ``â„ƒ``.  Text that is already correct is
+    returned unchanged.
+    """
+    if not any(ch in text for ch in "ÂÃâ"):
+        return text
+    try:
+        return text.encode("cp1252").decode("utf-8")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return text
+
+
 def _flatten(raw: Any) -> str | None:
     """Return a string view of a raw vital, picking the first value of a nested dict.
 
@@ -61,7 +77,7 @@ def _flatten(raw: Any) -> str | None:
         return None
     if isinstance(raw, bool):
         return None
-    return str(raw)
+    return repair_mojibake(str(raw))
 
 
 def parse_rate(raw: Any, unit: str, source_key: str | None = None) -> Measurement:

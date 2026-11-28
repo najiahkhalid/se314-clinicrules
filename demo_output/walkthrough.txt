@@ -1,0 +1,60 @@
+STEP 1 - source text
+rule adult_tachycardia priority 60 on CASE_START
+  when patient.age >= 18 years and vitals.heart_rate > 100 bpm
+then
+  flag "Adult tachycardia (> 100 bpm)" severity medium;
+end
+
+STEP 2 - tokens (lexer)
+  RULE       'rule'           line 1:1
+  ID         'adult_tachycardia' line 1:6
+  PRIORITY   'priority'       line 1:24
+  NUMBER     '60'             line 1:33
+  ON         'on'             line 1:36
+  CASE_START 'CASE_START'     line 1:39
+  WHEN       'when'           line 2:3
+  ID         'patient'        line 2:8
+  DOT        '.'              line 2:15
+  ID         'age'            line 2:16
+  GE         '>='             line 2:20
+  NUMBER     '18'             line 2:23
+  ID         'years'          line 2:26
+  AND        'and'            line 2:32
+  ID         'vitals'         line 2:36
+  DOT        '.'              line 2:42
+  ID         'heart_rate'     line 2:43
+  GT         '>'              line 2:54
+  NUMBER     '100'            line 2:56
+  ID         'bpm'            line 2:60
+  THEN       'then'           line 3:1
+  FLAG       'flag'           line 4:3
+  STRING     '"Adult tachycardia (> 100 bpm)"' line 4:8
+  SEVERITY   'severity'       line 4:40
+  MEDIUM     'medium'         line 4:49
+  SEMI       ';'              line 4:55
+  END        'end'            line 5:1
+  <EOF>
+
+STEP 3 - parse tree (ANTLR, LISP form)
+(program (ruleDecl rule adult_tachycardia priority (signedNumber 60) on (event CASE_START) when (condition (condition (comparison (operand (path patient . age)) (compOp >=) (operand (quantity (signedNumber 18) years)))) and (condition (comparison (operand (path vitals . heart_rate)) (compOp >) (operand (quantity (signedNumber 100) bpm))))) then (action flag "Adult tachycardia (> 100 bpm)" severity (level medium) ;) end) <EOF>)
+
+STEP 4 - AST (our frozen dataclasses)
+Rule(name='adult_tachycardia', priority=60.0, once=False, event=<Event.CASE_START: 'CASE_START'>, condition=And(left=Comparison(left=FieldPath(parts=('patient', 'age'), line=2, column=8), op=<CompOp.GE: '>='>, right=Quantity(value=18.0, unit='years'), line=2, column=8), right=Comparison(left=FieldPath(parts=('vitals', 'heart_rate'), line=2, column=36), op=<CompOp.GT: '>'>, right=Quantity(value=100.0, unit='bpm'), line=2, column=36)), actions=(Action(kind=<ActionKind.FLAG: 'flag'>, message='Adult tachycardia (> 100 bpm)', severity=<Severity.MEDIUM: 'medium'>, test=None, line=4, column=3),), line=1, column=1)
+
+STEP 5 - semantic check
+check_program(...) -> OK (1 rule, no diagnostics)
+
+STEP 6 - pretty-printed back (round trip)
+rule adult_tachycardia priority 60 on CASE_START
+  when patient.age >= 18 years and vitals.heart_rate > 100 bpm
+then
+  flag "Adult tachycardia (> 100 bpm)" severity medium;
+end
+
+STEP 7 - engine on MedQA_Ext case 9
+  raw Demographics='24-year-old woman' -> patient.age = 24.0 years
+  raw Heart_Rate='111/min' -> vitals.heart_rate = 111.0 bpm
+  trace: (RuleTrace(rule='adult_tachycardia', priority=60, outcome='fired'),)
+
+STEP 8 - action record (immutable output)
+  {'case_id': 9, 'dataset': 'MedQA_Ext', 'event': 'CASE_START', 'turn': 0, 'rule': 'adult_tachycardia', 'priority': 60, 'action': 'flag', 'message': 'Adult tachycardia (> 100 bpm)', 'severity': 'medium', 'test': None}
