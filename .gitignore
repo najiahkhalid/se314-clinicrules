@@ -3,3 +3,8 @@ results/*
 *_results*.py
 *.out
 
+
+# ClinicRules DSL work
+.venv/
+.pytest_cache/
+**/__pycache__/
