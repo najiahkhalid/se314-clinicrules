@@ -1,0 +1,337 @@
+[
+ {
+  "id": "sec1",
+  "text": "1 Introduction",
+  "level": 1
+ },
+ {
+  "id": "sec1_1",
+  "text": "1.1 Project and paper",
+  "level": 2
+ },
+ {
+  "id": "sec1_2",
+  "text": "1.2 Aim of the assignment",
+  "level": 2
+ },
+ {
+  "id": "sec1_3",
+  "text": "1.3 What we delivered",
+  "level": 2
+ },
+ {
+  "id": "sec2",
+  "text": "2 Little languages: background",
+  "level": 1
+ },
+ {
+  "id": "sec2_1",
+  "text": "2.1 Bentley's little languages",
+  "level": 2
+ },
+ {
+  "id": "sec2_2",
+  "text": "2.2 External versus internal DSLs",
+  "level": 2
+ },
+ {
+  "id": "sec2_3",
+  "text": "2.3 Why an external DSL here",
+  "level": 2
+ },
+ {
+  "id": "sec3",
+  "text": "3 Reverse engineering of AgentClinic",
+  "level": 1
+ },
+ {
+  "id": "sec3_1",
+  "text": "3.1 Architecture",
+  "level": 2
+ },
+ {
+  "id": "sec3_2",
+  "text": "3.2 One consultation",
+  "level": 2
+ },
+ {
+  "id": "sec3_3",
+  "text": "3.3 Agents, information hiding and the command-line interface",
+  "level": 2
+ },
+ {
+  "id": "sec3_4",
+  "text": "3.4 Datasets and schemas",
+  "level": 2
+ },
+ {
+  "id": "sec3_5",
+  "text": "3.5 Data-quality issues",
+  "level": 2
+ },
+ {
+  "id": "sec3_6",
+  "text": "3.6 Other defects found",
+  "level": 2
+ },
+ {
+  "id": "sec4",
+  "text": "4 Audit of the existing implicit command language",
+  "level": 1
+ },
+ {
+  "id": "sec4_1",
+  "text": "4.1 Where the commands are recognised",
+  "level": 2
+ },
+ {
+  "id": "sec4_2",
+  "text": "4.2 Why this is incorrect",
+  "level": 2
+ },
+ {
+  "id": "sec4_3",
+  "text": "4.3 Reproducible evidence",
+  "level": 2
+ },
+ {
+  "id": "sec4_4",
+  "text": "4.4 Our fix: the DoctorCommand grammar",
+  "level": 2
+ },
+ {
+  "id": "sec5",
+  "text": "5 Design of ClinicRules: syntax and grammar",
+  "level": 1
+ },
+ {
+  "id": "sec5_1",
+  "text": "5.1 A rule at a glance",
+  "level": 2
+ },
+ {
+  "id": "sec5_2",
+  "text": "5.2 Tokens",
+  "level": 2
+ },
+ {
+  "id": "sec5_3",
+  "text": "5.3 Expressions and precedence",
+  "level": 2
+ },
+ {
+  "id": "sec5_4",
+  "text": "5.4 The complete grammar",
+  "level": 2
+ },
+ {
+  "id": "sec5_5",
+  "text": "5.5 Syntax errors",
+  "level": 2
+ },
+ {
+  "id": "sec5_6",
+  "text": "5.6 Design decisions and changes to the draft",
+  "level": 2
+ },
+ {
+  "id": "sec6",
+  "text": "6 Representation: the abstract syntax tree",
+  "level": 1
+ },
+ {
+  "id": "sec6_1",
+  "text": "6.1 AST node types",
+  "level": 2
+ },
+ {
+  "id": "sec6_2",
+  "text": "6.2 From parse tree to AST with a Visitor",
+  "level": 2
+ },
+ {
+  "id": "sec6_3",
+  "text": "6.3 Parse tree versus AST for one rule",
+  "level": 2
+ },
+ {
+  "id": "sec6_4",
+  "text": "6.4 Pretty-printer and round trip",
+  "level": 2
+ },
+ {
+  "id": "sec7",
+  "text": "7 Semantics and evaluation",
+  "level": 1
+ },
+ {
+  "id": "sec7_1",
+  "text": "7.1 Processing pipeline",
+  "level": 2
+ },
+ {
+  "id": "sec7_2",
+  "text": "7.2 ClinicalContext: normalising the case data",
+  "level": 2
+ },
+ {
+  "id": "sec7_3",
+  "text": "7.3 Field registry",
+  "level": 2
+ },
+ {
+  "id": "sec7_4",
+  "text": "7.4 Units",
+  "level": 2
+ },
+ {
+  "id": "sec7_5",
+  "text": "7.5 Semantic checks",
+  "level": 2
+ },
+ {
+  "id": "sec7_6",
+  "text": "7.6 Event model",
+  "level": 2
+ },
+ {
+  "id": "sec7_7",
+  "text": "7.7 Missing data: three-valued logic",
+  "level": 2
+ },
+ {
+  "id": "sec7_8",
+  "text": "7.8 Priority and conflict resolution",
+  "level": 2
+ },
+ {
+  "id": "sec7_9",
+  "text": "7.9 Integration hooks",
+  "level": 2
+ },
+ {
+  "id": "sec8",
+  "text": "8 The rules",
+  "level": 1
+ },
+ {
+  "id": "sec8_1",
+  "text": "8.1 Summary",
+  "level": 2
+ },
+ {
+  "id": "sec8_2",
+  "text": "8.2 Triage rules (CASE_START, vital-sign thresholds)",
+  "level": 2
+ },
+ {
+  "id": "sec8_3",
+  "text": "8.3 Clinical protocol rules",
+  "level": 2
+ },
+ {
+  "id": "sec8_4",
+  "text": "8.4 Safety guardrail",
+  "level": 2
+ },
+ {
+  "id": "sec8_5",
+  "text": "8.5 Cost-control rules",
+  "level": 2
+ },
+ {
+  "id": "sec8_6",
+  "text": "8.6 Agent-control rules",
+  "level": 2
+ },
+ {
+  "id": "sec9",
+  "text": "9 Testing",
+  "level": 1
+ },
+ {
+  "id": "sec9_1",
+  "text": "9.1 Strategy",
+  "level": 2
+ },
+ {
+  "id": "sec9_2",
+  "text": "9.2 Partitions and boundaries",
+  "level": 2
+ },
+ {
+  "id": "sec9_3",
+  "text": "9.3 Results",
+  "level": 2
+ },
+ {
+  "id": "sec10",
+  "text": "10 Demo results",
+  "level": 1
+ },
+ {
+  "id": "sec10_1",
+  "text": "10.1 CASE_START rules over every case",
+  "level": 2
+ },
+ {
+  "id": "sec10_2",
+  "text": "10.2 Scripted consultations",
+  "level": 2
+ },
+ {
+  "id": "sec10_3",
+  "text": "10.3 Substring detection versus the command parser",
+  "level": 2
+ },
+ {
+  "id": "sec11",
+  "text": "11 Benefits versus trade-offs",
+  "level": 1
+ },
+ {
+  "id": "sec11_1",
+  "text": "11.1 Benefits we observed",
+  "level": 2
+ },
+ {
+  "id": "sec11_2",
+  "text": "11.2 Trade-offs we paid",
+  "level": 2
+ },
+ {
+  "id": "sec11_3",
+  "text": "11.3 Line-count comparison",
+  "level": 2
+ },
+ {
+  "id": "sec12",
+  "text": "12 When to build a DSL, and when not to",
+  "level": 1
+ },
+ {
+  "id": "sec12_1",
+  "text": "12.1 General guidance",
+  "level": 2
+ },
+ {
+  "id": "sec12_2",
+  "text": "12.2 Applied to AgentClinic",
+  "level": 2
+ },
+ {
+  "id": "sec13",
+  "text": "13 Limitations and future work",
+  "level": 1
+ },
+ {
+  "id": "sec14",
+  "text": "14 Conclusion",
+  "level": 1
+ },
+ {
+  "id": "sec15",
+  "text": "15 References",
+  "level": 1
+ }
+]

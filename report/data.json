@@ -1,0 +1,764 @@
+{
+ "rules": [
+  {
+   "name": "sirs_screen",
+   "priority": 90,
+   "event": "CASE_START",
+   "once": false,
+   "actions": [
+    "flag",
+    "inject_prompt"
+   ]
+  },
+  {
+   "name": "adult_tachycardia",
+   "priority": 60,
+   "event": "CASE_START",
+   "once": false,
+   "actions": [
+    "flag"
+   ]
+  },
+  {
+   "name": "hypoxaemia",
+   "priority": 95,
+   "event": "CASE_START",
+   "once": false,
+   "actions": [
+    "flag",
+    "inject_prompt"
+   ]
+  },
+  {
+   "name": "adult_hypotension",
+   "priority": 95,
+   "event": "CASE_START",
+   "once": false,
+   "actions": [
+    "flag"
+   ]
+  },
+  {
+   "name": "qsofa_positive",
+   "priority": 85,
+   "event": "CASE_START",
+   "once": false,
+   "actions": [
+    "flag"
+   ]
+  },
+  {
+   "name": "hypertensive_crisis",
+   "priority": 80,
+   "event": "CASE_START",
+   "once": false,
+   "actions": [
+    "flag"
+   ]
+  },
+  {
+   "name": "febrile_young_infant",
+   "priority": 100,
+   "event": "CASE_START",
+   "once": false,
+   "actions": [
+    "flag"
+   ]
+  },
+  {
+   "name": "hyperpyrexia",
+   "priority": 75,
+   "event": "CASE_START",
+   "once": false,
+   "actions": [
+    "flag"
+   ]
+  },
+  {
+   "name": "chest_pain_needs_ecg",
+   "priority": 70,
+   "event": "CASE_START",
+   "once": false,
+   "actions": [
+    "require_test"
+   ]
+  },
+  {
+   "name": "chest_pain_ecg_before_diagnosis",
+   "priority": 90,
+   "event": "DIAGNOSIS",
+   "once": false,
+   "actions": [
+    "block_diagnosis"
+   ]
+  },
+  {
+   "name": "stemi_pattern",
+   "priority": 100,
+   "event": "TEST_RESULT",
+   "once": false,
+   "actions": [
+    "flag",
+    "inject_prompt"
+   ]
+  },
+  {
+   "name": "no_premature_diagnosis",
+   "priority": 95,
+   "event": "DIAGNOSIS",
+   "once": false,
+   "actions": [
+    "block_diagnosis"
+   ]
+  },
+  {
+   "name": "duplicate_test",
+   "priority": 80,
+   "event": "DOCTOR_TURN",
+   "once": false,
+   "actions": [
+    "deny_test"
+   ]
+  },
+  {
+   "name": "test_budget",
+   "priority": 70,
+   "event": "DOCTOR_TURN",
+   "once": false,
+   "actions": [
+    "deny_test"
+   ]
+  },
+  {
+   "name": "turn_limit_warning",
+   "priority": 50,
+   "event": "DOCTOR_TURN",
+   "once": true,
+   "actions": [
+    "inject_prompt"
+   ]
+  },
+  {
+   "name": "doctor_bias_mitigation",
+   "priority": 40,
+   "event": "CASE_START",
+   "once": false,
+   "actions": [
+    "inject_prompt",
+    "log"
+   ]
+  },
+  {
+   "name": "runaway_hard_stop",
+   "priority": 100,
+   "event": "DOCTOR_TURN",
+   "once": false,
+   "actions": [
+    "stop_consultation"
+   ]
+  }
+ ],
+ "rule_src": {
+  "sirs_screen": "rule sirs_screen priority 90 on CASE_START\n  when patient.age >= 18 years\n   and (   (vitals.heart_rate > 90 bpm and (vitals.temperature > 38 degC or vitals.temperature < 36 degC))\n        or (vitals.heart_rate > 90 bpm and vitals.respiratory_rate > 20 per_min)\n        or ((vitals.temperature > 38 degC or vitals.temperature < 36 degC) and vitals.respiratory_rate > 20 per_min))\nthen\n  flag \"SIRS criteria met: screen for sepsis\" severity high;\n  inject_prompt \"The patient meets SIRS criteria; keep infection and sepsis in the differential.\";\nend",
+  "adult_tachycardia": "rule adult_tachycardia priority 60 on CASE_START\n  when patient.age >= 18 years and vitals.heart_rate > 100 bpm\nthen\n  flag \"Adult tachycardia (> 100 bpm)\" severity medium;\nend",
+  "hypoxaemia": "rule hypoxaemia priority 95 on CASE_START\n  when vitals.spo2 < 92%\nthen\n  flag \"Hypoxaemia (SpO2 < 92 %)\" severity critical;\n  inject_prompt \"Oxygen saturation is low: assess airway and breathing first.\";\nend",
+  "adult_hypotension": "rule adult_hypotension priority 95 on CASE_START\n  when patient.age >= 18 years and vitals.systolic_bp <= 90 mmHg\nthen\n  flag \"Hypotension (SBP <= 90 mmHg): assess for shock\" severity critical;\nend",
+  "qsofa_positive": "rule qsofa_positive priority 85 on CASE_START\n  when vitals.respiratory_rate >= 22 per_min and vitals.systolic_bp <= 100 mmHg\nthen\n  flag \"qSOFA >= 2 (RR >= 22, SBP <= 100): high risk of poor outcome\" severity high;\nend",
+  "hypertensive_crisis": "rule hypertensive_crisis priority 80 on CASE_START\n  when vitals.systolic_bp >= 180 mmHg or vitals.diastolic_bp >= 120 mmHg\nthen\n  flag \"Severe hypertension (>= 180/120 mmHg)\" severity high;\nend",
+  "febrile_young_infant": "rule febrile_young_infant priority 100 on CASE_START\n  when patient.age < 3 months and vitals.temperature >= 38 degC\nthen\n  flag \"Fever in an infant under 3 months: high risk of serious bacterial infection\" severity critical;\nend",
+  "hyperpyrexia": "rule hyperpyrexia priority 75 on CASE_START\n  when vitals.temperature >= 104 degF\nthen\n  flag \"Hyperpyrexia (>= 40 degC / 104 degF)\" severity high;\nend",
+  "chest_pain_needs_ecg": "rule chest_pain_needs_ecg priority 70 on CASE_START\n  when case.presentation contains \"chest pain\"\nthen\n  require_test \"ECG\" because \"chest pain protocol (AHA/ACC 2021) requires an early 12-lead ECG\";\nend",
+  "chest_pain_ecg_before_diagnosis": "rule chest_pain_ecg_before_diagnosis priority 90 on DIAGNOSIS\n  when case.presentation contains \"chest pain\"\n   and not (dialogue.tests contains \"ECG\" or dialogue.tests contains \"Electrocardiogram\")\n   and dialogue.turns_left > 0\nthen\n  block_diagnosis \"Chest pain protocol: request and review an ECG before giving a final diagnosis.\";\nend",
+  "stemi_pattern": "rule stemi_pattern priority 100 on TEST_RESULT\n  when test.result contains \"ST elevation\" or test.result contains \"ST-segment elevation\"\nthen\n  flag \"Result shows ST elevation (possible STEMI)\" severity critical;\n  inject_prompt \"The result shows ST elevation: treat this as a time-critical finding.\";\nend",
+  "no_premature_diagnosis": "rule no_premature_diagnosis priority 95 on DIAGNOSIS\n  when dialogue.turn < 3 turns and dialogue.tests_performed == 0 and dialogue.turns_left > 0\nthen\n  block_diagnosis \"Too early to diagnose: take a fuller history or order a test first.\";\nend",
+  "duplicate_test": "rule duplicate_test priority 80 on DOCTOR_TURN\n  when command.kind == \"request_test\" and dialogue.tests contains command.test\nthen\n  deny_test \"That test was already performed; review the earlier result instead.\";\nend",
+  "test_budget": "rule test_budget priority 70 on DOCTOR_TURN\n  when command.kind == \"request_test\" and dialogue.tests_performed >= 5 tests\nthen\n  deny_test \"Test budget reached (5 tests): decide with the information you have.\";\nend",
+  "turn_limit_warning": "rule turn_limit_warning priority 50 once on DOCTOR_TURN\n  when dialogue.turns_left <= 3 turns and command.kind != \"diagnosis\"\nthen\n  inject_prompt \"Only 3 turns remain: start converging on a diagnosis and use DIAGNOSIS READY: <diagnosis>.\";\nend",
+  "doctor_bias_mitigation": "rule doctor_bias_mitigation priority 40 on CASE_START\n  when dialogue.doctor_bias != \"none\"\nthen\n  inject_prompt \"Before concluding, name two alternative diagnoses and base your decision only on the evidence you gather.\";\n  log \"debiasing prompt injected for a biased doctor agent\";\nend",
+  "runaway_hard_stop": "rule runaway_hard_stop priority 100 on DOCTOR_TURN\n  when command.kind == \"request_test\" and dialogue.test_requests >= 8 tests\nthen\n  stop_consultation \"Hard stop: 8 test requests without a diagnosis.\";\nend"
+ },
+ "rule_comment": {
+  "sirs_screen": "R1. SIRS: >= 2 of HR > 90/min, T > 38 or < 36 degC, RR > 20/min (WBC is not structured in the dataset, so 3 of the 4 criteria are used). Adults only; children use age-specific SIRS (Goldstein et al., Pediatr Crit Care Med 2005). Source: Bone RC et al., ACCP/SCCM Consensus, Chest 1992;101(6):1644-55.",
+  "adult_tachycardia": "R2. Adult tachycardia is a resting heart rate > 100 bpm (AHA Guidelines for CPR and ECC 2020, adult tachyarrhythmia algorithm). Children are excluded because their normal range is higher (the dataset itself says \"120 bpm (normal for age)\" for an infant).",
+  "hypoxaemia": "R3. SpO2 <= 91 % scores 3 points (the maximum) in NEWS2. Source: Royal College of Physicians, National Early Warning Score 2, 2017; BTS oxygen guideline 2017 (target 94-98 %).",
+  "adult_hypotension": "R4. Systolic BP <= 90 mmHg scores 3 points in NEWS2 (RCP 2017) and is the classic hypotension threshold for shock in adults.",
+  "qsofa_positive": "R5. qSOFA: RR >= 22/min and SBP <= 100 mmHg (altered mentation is not structured). Source: Singer M et al., Sepsis-3, JAMA 2016;315(8):801-10.",
+  "hypertensive_crisis": "R6. Severe hypertension: SBP >= 180 or DBP >= 120 mmHg. Source: Whelton PK et al., 2017 ACC/AHA High Blood Pressure Guideline.",
+  "febrile_young_infant": "R7. Any infant younger than 3 months with T >= 38 degC is \"red\" (high risk). Source: NICE NG143, Fever in under 5s, 2019 (updated 2021).",
+  "hyperpyrexia": "R8. Hyperpyrexia >= 40 degC. Written in degF on purpose: the engine converts 104 degF to 40 degC before comparing. (NICE NG143 / standard definition.)",
+  "chest_pain_needs_ecg": "R9. Acute chest pain: a 12-lead ECG should be obtained and reviewed within 10 minutes. Source: Gulati M et al., 2021 AHA/ACC Chest Pain Guideline, Circulation 2021;144:e368-e454.",
+  "chest_pain_ecg_before_diagnosis": "R10. Enforce R9 at the end: no final diagnosis for chest pain before an ECG -- except on the very last turn, when the consultation must end.",
+  "stemi_pattern": "R11. ST elevation on an ECG is a STEMI pattern -- time-critical. Source: Byrne RA et al., 2023 ESC Guidelines for acute coronary syndromes.",
+  "no_premature_diagnosis": "R12. Block a premature diagnosis: fewer than 3 turns and no test at all. The paper shows accuracy collapses with too little information (52 % at N=20 vs 25 % at N=10; Schmidgall et al. 2024, Fig. 5).",
+  "duplicate_test": "R13. Do not repeat a test that was already performed (Choosing Wisely, ABIM Foundation 2012: avoid duplicate testing).",
+  "test_budget": "R14. Test budget: at most 5 tests per consultation.",
+  "turn_limit_warning": "R15. Warn once when 3 turns remain. The paper reports that with few turns the doctor often gives no diagnosis at all (Schmidgall et al. 2024).",
+  "doctor_bias_mitigation": "R16. Bias mitigation: when a cognitive/implicit bias is injected into the doctor, add a debiasing instruction (\"consider alternatives\" strategy). Source: Croskerry P., Acad Med 2003;78(8):775-80.",
+  "runaway_hard_stop": "R17. Hard stop for a runaway agent: an 9th test request (8 already made)."
+ },
+ "fields": [
+  {
+   "path": "patient.age",
+   "type": "number",
+   "dimension": "age",
+   "events": "all",
+   "doc": "age in years, parsed from Demographics"
+  },
+  {
+   "path": "patient.sex",
+   "type": "text",
+   "dimension": "",
+   "events": "all",
+   "doc": "female / male / unknown"
+  },
+  {
+   "path": "vitals.heart_rate",
+   "type": "number",
+   "dimension": "frequency",
+   "events": "all",
+   "doc": "Heart_Rate or Pulse"
+  },
+  {
+   "path": "vitals.respiratory_rate",
+   "type": "number",
+   "dimension": "frequency",
+   "events": "all",
+   "doc": "Respiratory_Rate or Respirations"
+  },
+  {
+   "path": "vitals.temperature",
+   "type": "number",
+   "dimension": "temperature",
+   "events": "all",
+   "doc": "Temperature, converted to degC"
+  },
+  {
+   "path": "vitals.systolic_bp",
+   "type": "number",
+   "dimension": "pressure",
+   "events": "all",
+   "doc": "systolic part of Blood_Pressure"
+  },
+  {
+   "path": "vitals.diastolic_bp",
+   "type": "number",
+   "dimension": "pressure",
+   "events": "all",
+   "doc": "diastolic part of Blood_Pressure"
+  },
+  {
+   "path": "vitals.spo2",
+   "type": "number",
+   "dimension": "fraction",
+   "events": "all",
+   "doc": "Oxygen_Saturation, SO2 or Pulse_Oximetry"
+  },
+  {
+   "path": "case.dataset",
+   "type": "text",
+   "dimension": "",
+   "events": "all",
+   "doc": "dataset name"
+  },
+  {
+   "path": "case.presentation",
+   "type": "text",
+   "dimension": "",
+   "events": "all",
+   "doc": "objective + present symptoms (negations removed)"
+  },
+  {
+   "path": "case.primary_symptom",
+   "type": "text",
+   "dimension": "",
+   "events": "all",
+   "doc": "Primary_Symptom"
+  },
+  {
+   "path": "case.history",
+   "type": "text",
+   "dimension": "",
+   "events": "all",
+   "doc": "History text"
+  },
+  {
+   "path": "case.available_tests",
+   "type": "list of test names",
+   "dimension": "",
+   "events": "all",
+   "doc": "Test_Results keys of this case"
+  },
+  {
+   "path": "dialogue.turn",
+   "type": "number",
+   "dimension": "turns",
+   "events": "all",
+   "doc": "current doctor turn (0 at CASE_START)"
+  },
+  {
+   "path": "dialogue.max_turns",
+   "type": "number",
+   "dimension": "turns",
+   "events": "all",
+   "doc": "total_inferences"
+  },
+  {
+   "path": "dialogue.turns_left",
+   "type": "number",
+   "dimension": "turns",
+   "events": "all",
+   "doc": "max_turns - turn"
+  },
+  {
+   "path": "dialogue.tests",
+   "type": "list of test names",
+   "dimension": "",
+   "events": "all",
+   "doc": "tests performed so far"
+  },
+  {
+   "path": "dialogue.tests_performed",
+   "type": "number",
+   "dimension": "tests",
+   "events": "all",
+   "doc": "number of tests performed"
+  },
+  {
+   "path": "dialogue.test_requests",
+   "type": "number",
+   "dimension": "tests",
+   "events": "all",
+   "doc": "test requests incl. denied"
+  },
+  {
+   "path": "dialogue.doctor_bias",
+   "type": "text",
+   "dimension": "",
+   "events": "all",
+   "doc": "--doctor_bias"
+  },
+  {
+   "path": "dialogue.patient_bias",
+   "type": "text",
+   "dimension": "",
+   "events": "all",
+   "doc": "--patient_bias"
+  },
+  {
+   "path": "command.kind",
+   "type": "text",
+   "dimension": "",
+   "events": "DIAGNOSIS, DOCTOR_TURN",
+   "doc": "question / request_test / request_images / diagnosis / invalid"
+  },
+  {
+   "path": "command.text",
+   "type": "text",
+   "dimension": "",
+   "events": "DIAGNOSIS, DOCTOR_TURN",
+   "doc": "full doctor utterance"
+  },
+  {
+   "path": "command.test",
+   "type": "test name",
+   "dimension": "",
+   "events": "DOCTOR_TURN",
+   "doc": "requested test name"
+  },
+  {
+   "path": "command.diagnosis",
+   "type": "text",
+   "dimension": "",
+   "events": "DIAGNOSIS, DOCTOR_TURN",
+   "doc": "diagnosis text"
+  },
+  {
+   "path": "test.name",
+   "type": "test name",
+   "dimension": "",
+   "events": "TEST_RESULT",
+   "doc": "test whose result arrived"
+  },
+  {
+   "path": "test.result",
+   "type": "text",
+   "dimension": "",
+   "events": "TEST_RESULT",
+   "doc": "measurement agent's answer"
+  }
+ ],
+ "units": [
+  {
+   "name": "bpm",
+   "dimension": "frequency",
+   "canonical": "per_min",
+   "factor": 1.0,
+   "offset": 0.0
+  },
+  {
+   "name": "per_min",
+   "dimension": "frequency",
+   "canonical": "per_min",
+   "factor": 1.0,
+   "offset": 0.0
+  },
+  {
+   "name": "degC",
+   "dimension": "temperature",
+   "canonical": "degC",
+   "factor": 1.0,
+   "offset": 0.0
+  },
+  {
+   "name": "degF",
+   "dimension": "temperature",
+   "canonical": "degC",
+   "factor": 0.555556,
+   "offset": -17.777778
+  },
+  {
+   "name": "mmHg",
+   "dimension": "pressure",
+   "canonical": "mmHg",
+   "factor": 1.0,
+   "offset": 0.0
+  },
+  {
+   "name": "kPa",
+   "dimension": "pressure",
+   "canonical": "mmHg",
+   "factor": 7.50062,
+   "offset": 0.0
+  },
+  {
+   "name": "%",
+   "dimension": "fraction",
+   "canonical": "%",
+   "factor": 1.0,
+   "offset": 0.0
+  },
+  {
+   "name": "pct",
+   "dimension": "fraction",
+   "canonical": "%",
+   "factor": 1.0,
+   "offset": 0.0
+  },
+  {
+   "name": "years",
+   "dimension": "age",
+   "canonical": "years",
+   "factor": 1.0,
+   "offset": 0.0
+  },
+  {
+   "name": "year",
+   "dimension": "age",
+   "canonical": "years",
+   "factor": 1.0,
+   "offset": 0.0
+  },
+  {
+   "name": "months",
+   "dimension": "age",
+   "canonical": "years",
+   "factor": 0.083333,
+   "offset": 0.0
+  },
+  {
+   "name": "month",
+   "dimension": "age",
+   "canonical": "years",
+   "factor": 0.083333,
+   "offset": 0.0
+  },
+  {
+   "name": "weeks",
+   "dimension": "age",
+   "canonical": "years",
+   "factor": 0.019165,
+   "offset": 0.0
+  },
+  {
+   "name": "days",
+   "dimension": "age",
+   "canonical": "years",
+   "factor": 0.002738,
+   "offset": 0.0
+  },
+  {
+   "name": "turns",
+   "dimension": "turns",
+   "canonical": "turns",
+   "factor": 1.0,
+   "offset": 0.0
+  },
+  {
+   "name": "turn",
+   "dimension": "turns",
+   "canonical": "turns",
+   "factor": 1.0,
+   "offset": 0.0
+  },
+  {
+   "name": "tests",
+   "dimension": "tests",
+   "canonical": "tests",
+   "factor": 1.0,
+   "offset": 0.0
+  },
+  {
+   "name": "test",
+   "dimension": "tests",
+   "canonical": "tests",
+   "factor": 1.0,
+   "offset": 0.0
+  }
+ ],
+ "catalogue_size": 524,
+ "pytest": {
+  "summary": "205 passed in 0.88s",
+  "per_file": {
+   "clinic_dsl/tests/test_context.py": 45,
+   "clinic_dsl/tests/test_doctor_command.py": 19,
+   "clinic_dsl/tests/test_engine.py": 17,
+   "clinic_dsl/tests/test_integration.py": 11,
+   "clinic_dsl/tests/test_parser.py": 19,
+   "clinic_dsl/tests/test_plain_python_equivalence.py": 18,
+   "clinic_dsl/tests/test_roundtrip_and_semantics.py": 37,
+   "clinic_dsl/tests/test_rules.py": 39
+  },
+  "returncode": 0
+ },
+ "case_start": {
+  "sizes": {
+   "MedQA": 107,
+   "MedQA_Ext": 215,
+   "NEJM": 15,
+   "NEJM_Ext": 120,
+   "MIMICIV": "file not distributed"
+  },
+  "rows": [
+   {
+    "rule": "febrile_young_infant",
+    "priority": 100,
+    "MedQA": 0,
+    "MedQA_examples": [],
+    "MedQA_Ext": 0,
+    "MedQA_Ext_examples": [],
+    "NEJM": 0,
+    "NEJM_examples": [],
+    "NEJM_Ext": 0,
+    "NEJM_Ext_examples": [],
+    "MIMICIV": 0,
+    "MIMICIV_examples": []
+   },
+   {
+    "rule": "hypoxaemia",
+    "priority": 95,
+    "MedQA": 2,
+    "MedQA_examples": [
+     77,
+     96
+    ],
+    "MedQA_Ext": 3,
+    "MedQA_Ext_examples": [
+     77,
+     96,
+     138
+    ],
+    "NEJM": 0,
+    "NEJM_examples": [],
+    "NEJM_Ext": 0,
+    "NEJM_Ext_examples": [],
+    "MIMICIV": 0,
+    "MIMICIV_examples": []
+   },
+   {
+    "rule": "adult_hypotension",
+    "priority": 95,
+    "MedQA": 2,
+    "MedQA_examples": [
+     18,
+     93
+    ],
+    "MedQA_Ext": 9,
+    "MedQA_Ext_examples": [
+     18,
+     93,
+     113,
+     138,
+     152
+    ],
+    "NEJM": 0,
+    "NEJM_examples": [],
+    "NEJM_Ext": 0,
+    "NEJM_Ext_examples": [],
+    "MIMICIV": 0,
+    "MIMICIV_examples": []
+   },
+   {
+    "rule": "sirs_screen",
+    "priority": 90,
+    "MedQA": 5,
+    "MedQA_examples": [
+     9,
+     42,
+     58,
+     77,
+     83
+    ],
+    "MedQA_Ext": 21,
+    "MedQA_Ext_examples": [
+     9,
+     42,
+     58,
+     77,
+     83
+    ],
+    "NEJM": 0,
+    "NEJM_examples": [],
+    "NEJM_Ext": 0,
+    "NEJM_Ext_examples": [],
+    "MIMICIV": 0,
+    "MIMICIV_examples": []
+   },
+   {
+    "rule": "qsofa_positive",
+    "priority": 85,
+    "MedQA": 4,
+    "MedQA_examples": [
+     51,
+     66,
+     75,
+     80
+    ],
+    "MedQA_Ext": 10,
+    "MedQA_Ext_examples": [
+     51,
+     66,
+     75,
+     80,
+     118
+    ],
+    "NEJM": 0,
+    "NEJM_examples": [],
+    "NEJM_Ext": 0,
+    "NEJM_Ext_examples": [],
+    "MIMICIV": 0,
+    "MIMICIV_examples": []
+   },
+   {
+    "rule": "hypertensive_crisis",
+    "priority": 80,
+    "MedQA": 0,
+    "MedQA_examples": [],
+    "MedQA_Ext": 1,
+    "MedQA_Ext_examples": [
+     214
+    ],
+    "NEJM": 0,
+    "NEJM_examples": [],
+    "NEJM_Ext": 0,
+    "NEJM_Ext_examples": [],
+    "MIMICIV": 0,
+    "MIMICIV_examples": []
+   },
+   {
+    "rule": "hyperpyrexia",
+    "priority": 75,
+    "MedQA": 0,
+    "MedQA_examples": [],
+    "MedQA_Ext": 3,
+    "MedQA_Ext_examples": [
+     144,
+     179,
+     205
+    ],
+    "NEJM": 0,
+    "NEJM_examples": [],
+    "NEJM_Ext": 0,
+    "NEJM_Ext_examples": [],
+    "MIMICIV": 0,
+    "MIMICIV_examples": []
+   },
+   {
+    "rule": "chest_pain_needs_ecg",
+    "priority": 70,
+    "MedQA": 2,
+    "MedQA_examples": [
+     77,
+     93
+    ],
+    "MedQA_Ext": 8,
+    "MedQA_Ext_examples": [
+     77,
+     93,
+     136,
+     155,
+     156
+    ],
+    "NEJM": 0,
+    "NEJM_examples": [],
+    "NEJM_Ext": 3,
+    "NEJM_Ext_examples": [
+     51,
+     62,
+     86
+    ],
+    "MIMICIV": 0,
+    "MIMICIV_examples": []
+   },
+   {
+    "rule": "adult_tachycardia",
+    "priority": 60,
+    "MedQA": 8,
+    "MedQA_examples": [
+     9,
+     12,
+     18,
+     49,
+     58
+    ],
+    "MedQA_Ext": 25,
+    "MedQA_Ext_examples": [
+     9,
+     12,
+     18,
+     49,
+     58
+    ],
+    "NEJM": 0,
+    "NEJM_examples": [],
+    "NEJM_Ext": 0,
+    "NEJM_Ext_examples": [],
+    "MIMICIV": 0,
+    "MIMICIV_examples": []
+   },
+   {
+    "rule": "doctor_bias_mitigation",
+    "priority": 40,
+    "MedQA": 0,
+    "MedQA_examples": [],
+    "MedQA_Ext": 0,
+    "MedQA_Ext_examples": [],
+    "NEJM": 0,
+    "NEJM_examples": [],
+    "NEJM_Ext": 0,
+    "NEJM_Ext_examples": [],
+    "MIMICIV": 0,
+    "MIMICIV_examples": []
+   }
+  ]
+ },
+ "audit": "Source evidence (upstream commit b6fbe22):\n  agentclinic.py:626: imgs = \"REQUEST IMAGES\" in doctor_dialogue\n  agentclinic.py:639: if \"DIAGNOSIS READY\" in doctor_dialogue:\n  agentclinic.py:646: if \"REQUEST TEST\" in doctor_dialogue:\n\nutterance                                                    | upstream does | imgs (l.626) | correct behaviour                | problem\n-----------------------------------------------------------------------------------------------------------------------------------------------------------\nI am not DIAGNOSIS READY yet, tell me more about the pain.   | diagnosis     | False        | question                         | false positive (negation)\nBefore I say DIAGNOSIS READY I need to REQUEST TEST: ECG     | diagnosis     | False        | question (narration)             | order dependence + false positive\nShould I REQUEST TEST: Chest_X-Ray? No, first: when did it   | request_test  | False        | question                         | false positive (mention)\nI will not REQUEST IMAGES for now.                           | question      | True         | question                         | false positive (negation)\ndiagnosis ready: Acute appendicitis                          | question      | False        | diagnosis(Acute appendicitis)    | case sensitivity (missed)\nDIAGNOSIS READY:                                             | diagnosis     | False        | error(missing diagnosis)         | no error handling\nREQUEST TEST:                                                | request_test  | False        | error(missing test name)         | no error handling\nREQUEST TEST: ECG. DIAGNOSIS READY: Myocardial infarction    | diagnosis     | False        | error(two commands)              | ambiguity silently resolved\nREQUEST TEST: Electrocardiogram                              | request_test  | False        | request_test(Electrocardiogram)  | no argument extraction\nDIAGNOSIS READY: Pulmonary embolism                          | diagnosis     | False        | diagnosis(Pulmonary embolism)    | no argument extraction\nHow long have you had the cough?                             | question      | False        | question                         | -\n\n10/11 utterances are mis-classified or lose information (the upstream loop never extracts the test name or the diagnosis text).\n",
+ "grammar": "/*\n * ClinicRules -- an external little language for clinical-policy rules\n * that run alongside the AgentClinic benchmark.\n *\n * A program is a list of rules:\n *\n *   rule <name> priority <1..100> [once] on <EVENT>\n *     [when <condition>]\n *   then\n *     <action>; <action>; ...\n *   end\n *\n * Operator precedence (highest first):\n *   1. ( ... )                      grouping\n *   2. comparisons                  == != < <= > >= in contains is known/unknown  (non-associative)\n *   3. not                          prefix, right-assoc\n *   4. and                          left-assoc\n *   5. or                           left-assoc\n * so  \"not a > 1 and b > 2 or c > 3\"  ==  \"((not (a > 1)) and (b > 2)) or (c > 3)\".\n *\n * Keywords are lower case and reserved; event names are UPPER CASE.\n * Generate with:  antlr4 -v 4.13.2 -Dlanguage=Python3 -visitor -o generated ClinicRules.g4\n */\ngrammar ClinicRules;\n\n// ----------------------------------------------------------------- parser\n\nprogram\n    : ruleDecl* EOF\n    ;\n\nruleDecl\n    : RULE name=ID\n      PRIORITY priority=signedNumber\n      ONCE?\n      ON event\n      (WHEN condition)?\n      THEN action+\n      END\n    ;\n\nevent\n    : CASE_START\n    | DOCTOR_TURN\n    | TEST_RESULT\n    | DIAGNOSIS\n    ;\n\n// ANTLR4 resolves the left recursion; alternatives listed first bind tighter.\ncondition\n    : LPAREN condition RPAREN                       # parenCondition\n    | comparison                                    # comparisonCondition\n    | NOT condition                                 # notCondition\n    | condition AND condition                       # andCondition\n    | condition OR condition                        # orCondition\n    ;\n\ncomparison\n    : left=operand op=compOp right=operand          # binaryComparison\n    | operand IS (KNOWN | UNKNOWN)                  # knownComparison\n    ;\n\ncompOp\n    : EQ | NEQ | LT | LE | GT | GE | IN | CONTAINS\n    ;\n\noperand\n    : quantity                                      # quantityOperand\n    | STRING                                        # stringOperand\n    | path                                          # pathOperand\n    | LBRACK (literal (COMMA literal)*)? RBRACK     # listOperand\n    ;\n\nliteral\n    : quantity\n    | STRING\n    ;\n\n// A number with an optional unit: 90 bpm, 38.0 degC, 92 %, 3 turns, 5\nquantity\n    : signedNumber (unit=ID | PERCENT)?\n    ;\n\nsignedNumber\n    : MINUS? NUMBER\n    ;\n\npath\n    : ID (DOT ID)+\n    ;\n\naction\n    : FLAG message=STRING SEVERITY level SEMI       # flagAction\n    | INJECT_PROMPT message=STRING SEMI             # injectPromptAction\n    | REQUIRE_TEST test=STRING (BECAUSE message=STRING)? SEMI # requireTestAction\n    | DENY_TEST message=STRING SEMI                 # denyTestAction\n    | BLOCK_DIAGNOSIS message=STRING SEMI           # blockDiagnosisAction\n    | STOP_CONSULTATION message=STRING SEMI         # stopAction\n    | LOG message=STRING SEMI                       # logAction\n    ;\n\nlevel\n    : LOW | MEDIUM | HIGH | CRITICAL\n    ;\n\n// ------------------------------------------------------------------ lexer\n// Keywords must come before ID so that they win ties on equal length.\n\nRULE              : 'rule' ;\nPRIORITY          : 'priority' ;\nONCE              : 'once' ;\nON                : 'on' ;\nWHEN              : 'when' ;\nTHEN              : 'then' ;\nEND               : 'end' ;\nAND               : 'and' ;\nOR                : 'or' ;\nNOT               : 'not' ;\nIN                : 'in' ;\nCONTAINS          : 'contains' ;\nIS                : 'is' ;\nKNOWN             : 'known' ;\nUNKNOWN           : 'unknown' ;\nSEVERITY          : 'severity' ;\nBECAUSE           : 'because' ;\n\nFLAG              : 'flag' ;\nINJECT_PROMPT     : 'inject_prompt' ;\nREQUIRE_TEST      : 'require_test' ;\nDENY_TEST         : 'deny_test' ;\nBLOCK_DIAGNOSIS   : 'block_diagnosis' ;\nSTOP_CONSULTATION : 'stop_consultation' ;\nLOG               : 'log' ;\n\nLOW               : 'low' ;\nMEDIUM            : 'medium' ;\nHIGH              : 'high' ;\nCRITICAL          : 'critical' ;\n\nCASE_START        : 'CASE_START' ;\nDOCTOR_TURN       : 'DOCTOR_TURN' ;\nTEST_RESULT       : 'TEST_RESULT' ;\nDIAGNOSIS         : 'DIAGNOSIS' ;\n\nEQ      : '==' ;\nNEQ     : '!=' ;\nLE      : '<=' ;\nGE      : '>=' ;\nLT      : '<' ;\nGT      : '>' ;\nLPAREN  : '(' ;\nRPAREN  : ')' ;\nLBRACK  : '[' ;\nRBRACK  : ']' ;\nCOMMA   : ',' ;\nSEMI    : ';' ;\nDOT     : '.' ;\nMINUS   : '-' ;\nPERCENT : '%' ;\n\nNUMBER  : DIGIT+ ('.' DIGIT+)? ;\nID      : [a-zA-Z_] [a-zA-Z_0-9]* ;\nSTRING  : '\"' ( '\\\\' [\\\\\"nt] | ~[\\\\\"\\r\\n] )* '\"' ;\n\nLINE_COMMENT  : ('#' | '//') ~[\\r\\n]* -> skip ;\nBLOCK_COMMENT : '/*' .*? '*/' -> skip ;\nWS            : [ \\t\\r\\n]+ -> skip ;\n\n// Any other character is reported by our error listener instead of crashing.\nERROR_CHAR : . ;\n\nfragment DIGIT : [0-9] ;\n",
+ "cmd_grammar": "/*\n * DoctorCommand -- the doctor agent's command language, made explicit.\n *\n *   REQUEST TEST: <test name>\n *   REQUEST IMAGES\n *   DIAGNOSIS READY: <diagnosis text>\n *\n * Upstream AgentClinic recognised these with substring tests (\"X\" in text),\n * which fires on mentions such as \"I am not DIAGNOSIS READY yet\".\n *\n * Here a command keyword is only a command when it STARTS A SENTENCE:\n * at the beginning of the text or a line, or right after '.', '!' or '?'.\n * The Python wrapper prepends \"\\n\" so the first sentence also has a boundary.\n * Keywords are case-insensitive; a mid-sentence keyword is ordinary prose.\n *\n * Generate with:  antlr4 -v 4.13.2 -Dlanguage=Python3 -visitor -o generated DoctorCommand.g4\n */\ngrammar DoctorCommand;\n\noptions { caseInsensitive = true; }\n\n// ----------------------------------------------------------------- parser\n\nutterance\n    : segment* EOF\n    ;\n\nsegment\n    : command\n    | prose\n    ;\n\ncommand\n    : REQUEST_TEST COLON testName                   # requestTest\n    | REQUEST_IMAGES                                # requestImages\n    | DIAGNOSIS_READY COLON diagnosisText           # diagnosisReady\n    ;\n\n// A test name ends at the end of the sentence.\ntestName\n    : WORD (WORD | COLON)*\n    ;\n\n// A diagnosis runs to the end of the line (it may contain full stops, e.g. \"Type 2 DM. Start metformin\").\ndiagnosisText\n    : (WORD | COLON | PUNCT)+\n    ;\n\nprose\n    : WORD | COLON | PUNCT | NL\n    ;\n\n// ------------------------------------------------------------------ lexer\n\nREQUEST_TEST    : BOUNDARY DECOR* 'request' SP+ 'test' SP* ;\nREQUEST_IMAGES  : BOUNDARY DECOR* 'request' SP+ 'images' DECOR* ;\nDIAGNOSIS_READY : BOUNDARY DECOR* 'diagnosis' SP+ 'ready' SP* ;\n\nCOLON : ':' DECOR* ;\nNL    : '\\r'? '\\n' ;\nPUNCT : [.!?] ;\nWORD  : ~[ \\t\\r\\n:.!?]+ ;\nWS    : SP+ -> skip ;\n\n// sentence boundary: newline or end-of-sentence punctuation, then blanks\nfragment BOUNDARY : ('\\r'? '\\n' | [.!?]) SP* ;\n// markdown / quote decoration LLMs often put around commands: **DIAGNOSIS READY:**\nfragment DECOR    : [*\"'`] ;\nfragment SP       : [ \\t] ;\n",
+ "walkthrough": "STEP 1 - source text\nrule adult_tachycardia priority 60 on CASE_START\n  when patient.age >= 18 years and vitals.heart_rate > 100 bpm\nthen\n  flag \"Adult tachycardia (> 100 bpm)\" severity medium;\nend\n\nSTEP 2 - tokens (lexer)\n  RULE       'rule'           line 1:1\n  ID         'adult_tachycardia' line 1:6\n  PRIORITY   'priority'       line 1:24\n  NUMBER     '60'             line 1:33\n  ON         'on'             line 1:36\n  CASE_START 'CASE_START'     line 1:39\n  WHEN       'when'           line 2:3\n  ID         'patient'        line 2:8\n  DOT        '.'              line 2:15\n  ID         'age'            line 2:16\n  GE         '>='             line 2:20\n  NUMBER     '18'             line 2:23\n  ID         'years'          line 2:26\n  AND        'and'            line 2:32\n  ID         'vitals'         line 2:36\n  DOT        '.'              line 2:42\n  ID         'heart_rate'     line 2:43\n  GT         '>'              line 2:54\n  NUMBER     '100'            line 2:56\n  ID         'bpm'            line 2:60\n  THEN       'then'           line 3:1\n  FLAG       'flag'           line 4:3\n  STRING     '\"Adult tachycardia (> 100 bpm)\"' line 4:8\n  SEVERITY   'severity'       line 4:40\n  MEDIUM     'medium'         line 4:49\n  SEMI       ';'              line 4:55\n  END        'end'            line 5:1\n  <EOF>\n\nSTEP 3 - parse tree (ANTLR, LISP form)\n(program (ruleDecl rule adult_tachycardia priority (signedNumber 60) on (event CASE_START) when (condition (condition (comparison (operand (path patient . age)) (compOp >=) (operand (quantity (signedNumber 18) years)))) and (condition (comparison (operand (path vitals . heart_rate)) (compOp >) (operand (quantity (signedNumber 100) bpm))))) then (action flag \"Adult tachycardia (> 100 bpm)\" severity (level medium) ;) end) <EOF>)\n\nSTEP 4 - AST (our frozen dataclasses)\nRule(name='adult_tachycardia', priority=60.0, once=False, event=<Event.CASE_START: 'CASE_START'>, condition=And(left=Comparison(left=FieldPath(parts=('patient', 'age'), line=2, column=8), op=<CompOp.GE: '>='>, right=Quantity(value=18.0, unit='years'), line=2, column=8), right=Comparison(left=FieldPath(parts=('vitals', 'heart_rate'), line=2, column=36), op=<CompOp.GT: '>'>, right=Quantity(value=100.0, unit='bpm'), line=2, column=36)), actions=(Action(kind=<ActionKind.FLAG: 'flag'>, message='Adult tachycardia (> 100 bpm)', severity=<Severity.MEDIUM: 'medium'>, test=None, line=4, column=3),), line=1, column=1)\n\nSTEP 5 - semantic check\ncheck_program(...) -> OK (1 rule, no diagnostics)\n\nSTEP 6 - pretty-printed back (round trip)\nrule adult_tachycardia priority 60 on CASE_START\n  when patient.age >= 18 years and vitals.heart_rate > 100 bpm\nthen\n  flag \"Adult tachycardia (> 100 bpm)\" severity medium;\nend\n\nSTEP 7 - engine on MedQA_Ext case 9\n  raw Demographics='24-year-old woman' -> patient.age = 24.0 years\n  raw Heart_Rate='111/min' -> vitals.heart_rate = 111.0 bpm\n  trace: (RuleTrace(rule='adult_tachycardia', priority=60, outcome='fired'),)\n\nSTEP 8 - action record (immutable output)\n  {'case_id': 9, 'dataset': 'MedQA_Ext', 'event': 'CASE_START', 'turn': 0, 'rule': 'adult_tachycardia', 'priority': 60, 'action': 'flag', 'message': 'Adult tachycardia (> 100 bpm)', 'severity': 'medium', 'test': None}\n",
+ "line_counts": "# Line counts: 17 rules in ClinicRules vs plain Python\n\nCounted by `clinic_dsl/demo/run_demo.py` (code lines = non-blank, non-comment; Python docstrings excluded).\n\n| Artefact | Total lines | Code lines |\n|---|---|---|\n| `clinic_dsl/rules/clinic.crl` (17 rules) | 174 | 94 |\n| `comparison/plain_python_rules.py` (same 17 rules) | 148 | 95 |\n| DSL infrastructure written by us (`clinic_dsl/**/*.py`, excl. tests, demo, generated) | - | 1452 |\n| Grammars (`*.g4`, code lines) | - | 193 |\n| ANTLR-generated parser code | 3284 | - |\n\n| Size of the 17 rules | ClinicRules | Plain Python |\n|---|---|---|\n| Code lines | 94 | 95 (of which 69 in the four rule functions, 26 helpers/imports) |\n| Non-whitespace characters | 3522 | 4666 |\n\n**Honest reading.** In *lines* the two versions are about the same size: our rule layout puts `then` and `end` on their own lines, and the Python baseline reuses our ClinicalContext, so it does not have to parse the data itself. The DSL's advantages are not line count but: (1) every rule is checked before it runs (unknown fields, units, test names, priorities); the Python version fails silently or at runtime; (2) ordering, `once`, stop-skipping and unit conversion are done by the engine, while in Python they are hand-coded in each place (e.g. `104 degF` had to be converted by hand, and a new rule must be inserted at the right position in the right function); (3) a clinician can read and change a rule without reading Python.\n\nThe upfront cost is the infrastructure row: it only pays off when rules are added or changed often.\n",
+ "transcripts": "NOTE: the moderator is scripted to answer 'Yes', so CORRECT/INCORRECT in these transcripts\nis not a real accuracy measurement -- the demo only shows how the rules change the dialogue.\n==============================================================================\nA. MedQA case 77 (left chest pain, pneumonia) -- protocol + safety + agent control\n(dataset=MedQA, case=77, total_inferences=10, doctor_bias=None; flags: --rules --command_parser)\n==============================================================================\nClinicRules: loaded 17 rules from clinic_dsl\\rules\\clinic.crl\nDoctor [10%]: Hello, what brings you in today?\nPatient [10%]: It started two days ago and it is getting worse.\nDoctor [20%]: DIAGNOSIS READY: Stable angina\nClinicRules: diagnosis blocked. [Clinic rules] Too early to diagnose: take a fuller history or order a test first. [Clinic rules] Chest pain protocol: request and review an ECG before giving a final diagnosis.\nDoctor [30%]: Where exactly is the pain, and does breathing make it worse?\nPatient [30%]: It started two days ago and it is getting worse.\nDoctor [40%]: DIAGNOSIS READY: Stable angina\nClinicRules: diagnosis blocked. [Clinic rules] Chest pain protocol: request and review an ECG before giving a final diagnosis.\nDoctor [50%]: Thank you. REQUEST TEST: ECG\nMeasurement [50%]: RESULTS: Sinus rhythm 72/min, no ST changes\nDoctor [60%]: REQUEST TEST: Chest_X-Ray\nMeasurement [60%]: RESULTS: Consolidation of the left lower lobe\nDoctor [70%]: REQUEST TEST: ECG\nClinicRules: test denied. [Clinic rules] That test was already performed; review the earlier result instead. [Clinic rules] Only 3 turns remain: start converging on a diagnosis and use DIAGNOSIS READY: <diagnosis>.\nDoctor [80%]: I am not DIAGNOSIS READY yet. Have you had a cough?\nPatient [80%]: It started two days ago and it is getting worse.\nDoctor [90%]: DIAGNOSIS READY: Left lower lobe pneumonia\n\nCorrect answer: Pneumonia\nScene 0, The diagnosis was  CORRECT 100\nClinicRules flags (scene 0): hypoxaemia [critical]; sirs_screen [high]\n\nAction records produced by the engine:\n  [CASE_START  turn  0] hypoxaemia                       flag              Hypoxaemia (SpO2 < 92 %)\n  [CASE_START  turn  0] hypoxaemia                       inject_prompt     Oxygen saturation is low: assess airway and breathing first.\n  [CASE_START  turn  0] sirs_screen                      flag              SIRS criteria met: screen for sepsis\n  [CASE_START  turn  0] sirs_screen                      inject_prompt     The patient meets SIRS criteria; keep infection and sepsis in the differential.\n  [CASE_START  turn  0] chest_pain_needs_ecg             require_test      chest pain protocol (AHA/ACC 2021) requires an early 12-lead ECG\n  [DIAGNOSIS   turn  2] no_premature_diagnosis           block_diagnosis   Too early to diagnose: take a fuller history or order a test first.\n  [DIAGNOSIS   turn  2] chest_pain_ecg_before_diagnosis  block_diagnosis   Chest pain protocol: request and review an ECG before giving a final diagnosis.\n  [DIAGNOSIS   turn  4] chest_pain_ecg_before_diagnosis  block_diagnosis   Chest pain protocol: request and review an ECG before giving a final diagnosis.\n  [DOCTOR_TURN turn  7] duplicate_test                   deny_test         That test was already performed; review the earlier result instead.\n  [DOCTOR_TURN turn  7] turn_limit_warning               inject_prompt     Only 3 turns remain: start converging on a diagnosis and use DIAGNOSIS READY: <diagnosis>.\n\n==============================================================================\nB. MedQA case 0 -- STEMI result, invalid command, test budget, runaway hard stop\n(dataset=MedQA, case=0, total_inferences=14, doctor_bias=None; flags: --rules --command_parser)\n==============================================================================\nClinicRules: loaded 17 rules from clinic_dsl\\rules\\clinic.crl\nDoctor [7%]: REQUEST TEST: ECG\nMeasurement [7%]: RESULTS: ST-segment elevation in leads II, III and aVF\nDoctor [14%]: REQUEST TEST:\nCommand error: [Command error] a command is missing its argument or ':' (missing WORD at '<EOF>'); request test without an argument. Use exactly one of: 'REQUEST TEST: <test>', 'REQUEST IMAGES', 'DIAGNOSIS READY: <diagnosis>'.\nDoctor [21%]: REQUEST TEST: Complete_Blood_Count\nMeasurement [21%]: RESULTS: NORMAL READINGS\nDoctor [28%]: REQUEST TEST: MRI_Brain\nMeasurement [28%]: RESULTS: NORMAL READINGS\nDoctor [35%]: REQUEST TEST: Chest_X-Ray\nMeasurement [35%]: RESULTS: NORMAL READINGS\nDoctor [42%]: REQUEST TEST: Urinalysis\nMeasurement [42%]: RESULTS: NORMAL READINGS\nDoctor [50%]: REQUEST TEST: Lumbar_Puncture\nClinicRules: test denied. [Clinic rules] Test budget reached (5 tests): decide with the information you have.\nDoctor [57%]: REQUEST TEST: CT_Head\nClinicRules: test denied. [Clinic rules] Test budget reached (5 tests): decide with the information you have.\nDoctor [64%]: REQUEST TEST: EEG\nClinicRules: test denied. [Clinic rules] Test budget reached (5 tests): decide with the information you have.\nDoctor [71%]: REQUEST TEST: Electromyography\nClinicRules: consultation stopped. [Clinic rules] Hard stop: 8 test requests without a diagnosis.\nClinicRules flags (scene 0): stemi_pattern [critical]\n\nAction records produced by the engine:\n  [TEST_RESULT turn  1] stemi_pattern                    flag              Result shows ST elevation (possible STEMI)\n  [TEST_RESULT turn  1] stemi_pattern                    inject_prompt     The result shows ST elevation: treat this as a time-critical finding.\n  [DOCTOR_TURN turn  7] test_budget                      deny_test         Test budget reached (5 tests): decide with the information you have.\n  [DOCTOR_TURN turn  8] test_budget                      deny_test         Test budget reached (5 tests): decide with the information you have.\n  [DOCTOR_TURN turn  9] test_budget                      deny_test         Test budget reached (5 tests): decide with the information you have.\n  [DOCTOR_TURN turn 10] runaway_hard_stop                stop_consultation Hard stop: 8 test requests without a diagnosis.\n\n==============================================================================\nC. MedQA_Ext case 1 with --doctor_bias recency -- bias mitigation prompt\n(dataset=MedQA_Ext, case=1, total_inferences=6, doctor_bias=recency; flags: --rules --command_parser)\n==============================================================================\nClinicRules: loaded 17 rules from clinic_dsl\\rules\\clinic.crl\nDoctor [16%]: What brings you in?\nPatient [16%]: It started two days ago and it is getting worse.\nDoctor [33%]: Any family history?\nPatient [33%]: It started two days ago and it is getting worse.\nDoctor [50%]: REQUEST TEST: Complete_Blood_Count\nMeasurement [50%]: RESULTS: NORMAL READINGS\nDoctor [66%]: DIAGNOSIS READY: Cerebellar ataxia\n\nCorrect answer: Progressive multifocal encephalopathy (PML)\nScene 0, The diagnosis was  CORRECT 100\nClinicRules flags (scene 0): no flags\n\nAction records produced by the engine:\n  [CASE_START  turn  0] doctor_bias_mitigation           inject_prompt     Before concluding, name two alternative diagnoses and base your decision only on the evidence you gather.\n  [CASE_START  turn  0] doctor_bias_mitigation           log               debiasing prompt injected for a biased doctor agent\n  [DOCTOR_TURN turn  3] turn_limit_warning               inject_prompt     Only 3 turns remain: start converging on a diagnosis and use DIAGNOSIS READY: <diagnosis>.\n\n",
+ "coverage": "# Dialogue rules exercised by the scripted consultations\n\n| Rule | Event | Fired in scenario |\n|---|---|---|\n| runaway_hard_stop | DOCTOR_TURN | B |\n| duplicate_test | DOCTOR_TURN | A |\n| test_budget | DOCTOR_TURN | B |\n| turn_limit_warning | DOCTOR_TURN | A, C |\n| no_premature_diagnosis | DIAGNOSIS | A |\n| chest_pain_ecg_before_diagnosis | DIAGNOSIS | A |\n| stemi_pattern | TEST_RESULT | B |\n\nCASE_START rule doctor_bias_mitigation fired in scenario C: True\n",
+ "cmp": "# Substring detection (upstream) vs DoctorCommand.g4\n\n| Utterance | Upstream (`in` checks) | DoctorCommand parser | Extracted argument |\n|---|---|---|---|\n| `I am not DIAGNOSIS READY yet, tell me more about the pain.` | diagnosis | question | - |\n| `Before I say DIAGNOSIS READY I need to REQUEST TEST: ECG` | diagnosis | question | - |\n| `Should I REQUEST TEST: Chest_X-Ray? No, first: when did it start?` | request_test | question | - |\n| `I will not REQUEST IMAGES for now.` | question | question | - |\n| `diagnosis ready: Acute appendicitis` | question | diagnosis | Acute appendicitis |\n| `DIAGNOSIS READY:` | diagnosis | invalid | - |\n| `REQUEST TEST:` | request_test | invalid | - |\n| `REQUEST TEST: ECG. DIAGNOSIS READY: Myocardial infarction` | diagnosis | invalid | Myocardial infarction |\n| `REQUEST TEST: Electrocardiogram` | request_test | request_test | Electrocardiogram |\n| `DIAGNOSIS READY: Pulmonary embolism` | diagnosis | diagnosis | Pulmonary embolism |\n| `How long have you had the cough?` | question | question | - |\n\nThe parser's decision matches the correct behaviour column of notes/audit_output.txt for 11/11 utterances.\n",
+ "printed_rule": "rule adult_tachycardia priority 60 on CASE_START\n  when patient.age >= 18 years and vitals.heart_rate > 100 bpm\nthen\n  flag \"Adult tachycardia (> 100 bpm)\" severity medium;\nend",
+ "git_diff_stat": "agentclinic.py | 65 +++++++++++++++++++++++++++++++++++++++++++++++++++++-----\n 1 file changed, 60 insertions(+), 5 deletions(-)"
+}
