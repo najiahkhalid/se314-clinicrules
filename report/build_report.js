@@ -10,6 +10,7 @@ const {
 
 const D = JSON.parse(fs.readFileSync(path.join(__dirname, "data.json"), "utf8"));
 const ROOT = path.resolve(__dirname, "..");
+const LIVE = fs.readFileSync(path.join(__dirname, "groq_live_run.txt"), "utf8").replace(/\r/g, "").trim();
 const NREC = JSON.parse(fs.readFileSync(path.join(ROOT, "demo_output", "dialogue_records.json"), "utf8")).length;
 const FONT = "Times New Roman", MONO = "Consolas", BLACK = "000000";
 const PAGE_W = 11906, MARGIN = 1440, TEXT_W = PAGE_W - 2 * MARGIN; // A4, 1 inch margins
@@ -198,7 +199,7 @@ add(P("The domain has many small, changeable policies: when vital signs are alar
 add(H2("Aim of the assignment"));
 add(P("Assignment 2 (CLO-2) asks us to code at least ten rules in a little language for our project and to explain the little-language concepts: external versus internal DSLs, syntax and grammar, representation, semantics and evaluation, benefits versus trade-offs, and when to build one. We designed and implemented ClinicRules, an external DSL with its own ANTLR grammar, abstract syntax tree (AST), semantic checker and interpreter, wrote 17 rules in it, and connected it to AgentClinic through an opt-in hook. As a bonus we replaced the substring command detection with a second small grammar, DoctorCommand."));
 add(H2("What we delivered"));
-add(table(["Deliverable", "Location (repository AgentClinic, branch feature/clinic-dsl)"], [
+add(table(["Deliverable", "Location (repository se314-clinicrules, branch feature/clinic-dsl unless noted)"], [
   ["Reverse-engineering notes and command audit", "`notes/reverse_engineering.md`, `notes/audit_substring_commands.py`"],
   ["ClinicRules grammar and generated parser", "`clinic_dsl/grammar/ClinicRules.g4`, `clinic_dsl/grammar/generated/`"],
   ["AST, visitor, pretty-printer", "`clinic_dsl/ast_nodes/`"],
@@ -211,6 +212,7 @@ add(table(["Deliverable", "Location (repository AgentClinic, branch feature/clin
   ["Tests (" + D.pytest.summary + ")", "`clinic_dsl/tests/`"],
   ["Offline demo and its outputs", "`clinic_dsl/demo/run_demo.py`, `demo_output/`"],
   ["Plain-Python baseline", "`comparison/plain_python_rules.py`"],
+  ["Live run with a free LLM (Groq)", "branch `groq-demo`: Groq backend in `agentclinic.py`, `groq_runs/`"],
 ], [0.42, 0.58], "Deliverables and where to find them"));
 
 // 2 Little languages
@@ -508,6 +510,10 @@ add(P("Scenario B shows the STEMI result rule, an invalid `REQUEST TEST:` with n
 add(H2("Substring detection versus the command parser"));
 const cmpRows = D.cmp.split("\n").filter((l) => l.startsWith("| `")).map((l) => l.split("|").slice(1, -1).map((c) => c.trim()));
 add(table(["Utterance", "Upstream", "DoctorCommand", "Argument"], cmpRows, [0.52, 0.14, 0.16, 0.18], "Command detection on the audit utterances (all 11 now correct)", 17));
+add(H2("Live run with a real LLM"));
+add(P("The scripted consultations prove the hooks are wired correctly but use fake agents. To check them with a real model, the branch `groq-demo` adds a free Groq backend to `query_model` (Groq offers an OpenAI-compatible API; the model is `openai/gpt-oss-120b`, selected with `--doctor_llm groq` and similar) and prints every rule action as it happens. The API key is read from a `.env` file that git ignores. All four agents, including the moderator, were played by this model on MedQA case 0 (myasthenia gravis) with 8 turns, `--rules` and `--command_parser`. The complete output follows."));
+add(code(LIVE, 17));
+add(P("At turn 5 `turn_limit_warning` fired and its prompt was added to the doctor's next input. Within two turns the doctor ordered an acetylcholine-receptor antibody test, which the command parser recognised, and then gave the diagnosis, which the real moderator graded as correct. No CASE_START rule fired because this case has normal vital signs. This is one run of one case, and LLM output is random, so it shows that the language works with a real model; it says nothing about whether the rules improve diagnostic accuracy."));
 
 // 11 Benefits vs trade-offs
 add(H1("Benefits versus trade-offs"));
@@ -552,7 +558,7 @@ add(P("We would not build a DSL for one-off analysis scripts, for the LLM API wr
 // 13 Limitations
 add(H1("Limitations and future work"));
 add(bullets([
-  "No LLM run: we did not spend API credit, so we cannot report how the rules change diagnostic accuracy. The hooks are verified with scripted agents only.",
+  "Only one live LLM run: a single case on a free Groq model (Demo results, live run). It shows the hooks work with a real model, but we did not run the benchmark at scale with and without the rules, so we cannot report how the rules change diagnostic accuracy.",
   "Clinical thresholds are standard published values, but the rules were not reviewed by a clinician, and SIRS and qSOFA are partial because some criteria are only free text.",
   "Negation detection is a simple prefix heuristic (\"No ...\", \"Denies ...\"); a proper NegEx-style method would be better.",
   "NEJM cases have no structured vitals, so the triage rules cannot apply to them.",
@@ -563,7 +569,7 @@ add(bullets([
 
 // 14 Conclusion
 add(H1("Conclusion"));
-add(P("We reverse-engineered AgentClinic, showed with a reproducible script that its implicit doctor-command language misclassifies 10 of 11 realistic utterances, and replaced it with a small grammar that fixes all of them. We then built ClinicRules, an external little language with an ANTLR grammar, a custom error listener, a frozen-dataclass AST built by a Visitor, a pretty-printer with a tested round trip, a semantic checker for fields, types, units, test names and priorities, and a pure interpreter with three-valued logic and documented conflict resolution. Seventeen rules in five policy families run inside AgentClinic through an opt-in hook that leaves the original behaviour unchanged, which a test proves byte for byte. " + D.pytest.summary + " in the test suite. The comparison with plain Python shows the real trade-off: the DSL is not shorter in lines, but it is checked, declarative and readable by the people who own clinical policy."));
+add(P("We reverse-engineered AgentClinic, showed with a reproducible script that its implicit doctor-command language misclassifies 10 of 11 realistic utterances, and replaced it with a small grammar that fixes all of them. We then built ClinicRules, an external little language with an ANTLR grammar, a custom error listener, a frozen-dataclass AST built by a Visitor, a pretty-printer with a tested round trip, a semantic checker for fields, types, units, test names and priorities, and a pure interpreter with three-valued logic and documented conflict resolution. Seventeen rules in five policy families run inside AgentClinic through an opt-in hook that leaves the original behaviour unchanged, which a test proves byte for byte, and a live run on a free Groq model confirmed that the hooks also work with a real LLM. " + D.pytest.summary + " in the test suite. The comparison with plain Python shows the real trade-off: the DSL is not shorter in lines, but it is checked, declarative and readable by the people who own clinical policy."));
 
 // 15 References
 add(H1("References"));

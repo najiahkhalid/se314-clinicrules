@@ -285,6 +285,11 @@
   "level": 2
  },
  {
+  "id": "sec10_4",
+  "text": "10.4 Live run with a real LLM",
+  "level": 2
+ },
+ {
   "id": "sec11",
   "text": "11 Benefits versus trade-offs",
   "level": 1

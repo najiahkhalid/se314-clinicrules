@@ -279,7 +279,7 @@ To see a semantic error live, make a copy of `clinic.crl`, change `100 bpm` to `
 ### Testing and results
 
 32. **How many tests, and what kinds?** 205: every rule fires and doesn't fire with boundaries (e.g. 100 vs 101 bpm, exactly 120 bpm), syntax errors, semantic errors, round trip, data normalisation, engine priority/conflicts, command parser, integration, and DSL-vs-Python equivalence.
-33. **How do you test without an API key?** `mock_llm.py` installs fake LLM libraries and a scripted LLM that plays each agent based on its system prompt.
+33. **How do you test without an API key?** `mock_llm.py` installs fake LLM libraries and a scripted LLM that plays each agent based on its system prompt. For one real run we used Groq's free API on branch `groq-demo` (see `groq_runs/`).
 34. **Did the DSL reduce code size?** Honestly, not in lines: 94 DSL lines vs 95 Python lines. It is about 25 % shorter in characters. The real gains are checking before running, one place for semantics, and readability.
 
 ### The paper
@@ -293,7 +293,7 @@ To see a semantic error live, make a copy of `clinic.crl`, change `100 bpm` to `
 
 | Attack | Honest answer |
 |---|---|
-| "You never ran it with a real LLM." | True. We didn't spend API credit. The hooks are tested end to end with a scripted LLM, but we can't claim any effect on diagnostic accuracy. |
+| "Did you run it with a real LLM?" | Once. On branch `groq-demo` we added a free Groq backend and ran one case (MedQA 0, myasthenia gravis) with all four agents on `openai/gpt-oss-120b`: `turn_limit_warning` fired at turn 5, the doctor then ordered a test and diagnosed correctly (`groq_runs/live_run_medqa_case0.txt`, report section "Live run with a real LLM"). One random run shows the hooks work with a real model; it says nothing about accuracy. All tests use the scripted LLM. |
 | "Your DSL isn't shorter than Python." | True in lines (94 vs 95). It is ~25 % shorter in characters, but the real benefits are static checks, centralised semantics and readability. We say so in the report. |
 | "The infrastructure is huge for 17 rules." | About 1,450 hand-written lines plus a generated parser. That only pays off if rules change often or non-programmers write them. Section 12 says so. |
 | "Are your clinical thresholds validated?" | They come from published sources (SIRS, qSOFA, NEWS2, NICE, AHA/ACC, ESC), but no clinician reviewed our rules. SIRS and qSOFA are partial because some criteria are only free text. |

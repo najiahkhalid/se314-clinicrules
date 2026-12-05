@@ -123,6 +123,8 @@ python -m clinic_dsl.demo.run_demo                     # offline demo -> demo_ou
 python agentclinic.py --openai_api_key KEY --rules clinic_dsl/rules/clinic.crl --command_parser
 ```
 
+* Free live run: branch `groq-demo` adds a Groq backend (`--doctor_llm groq` etc., key in `.env`); see `groq_runs/README.md` there.
+
 * Grammar: `clinic_dsl/grammar/ClinicRules.g4`, rules: `clinic_dsl/rules/clinic.crl` (17 rules)
 * Doctor command grammar (replaces substring detection with `--command_parser`): `clinic_dsl/grammar/DoctorCommand.g4`
 * Reverse-engineering notes and the command audit: `notes/`
