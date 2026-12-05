@@ -7,6 +7,29 @@ llama2_url = "meta/llama-2-70b-chat"
 llama3_url = "meta/meta-llama-3-70b-instruct"
 mixtral_url = "mistralai/mixtral-8x7b-instruct-v0.1"
 
+# >>> CLINIC_DSL (groq-demo): Groq settings; the key comes from --groq_api_key or GROQ_API_KEY in .env
+GROQ_API_BASE = "https://api.groq.com/openai/v1"
+GROQ_DEFAULT_MODEL = "openai/gpt-oss-120b"  # run `python -X utf8 ...` on Windows
+
+def load_dotenv_file(path=".env"):
+    """Copy KEY=VALUE lines from a .env file into os.environ (existing variables win)."""
+    if not os.path.exists(path):
+        return
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                key, value = line.split("=", 1)
+                os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+def print_new_rule_actions(session, seen):
+    """Print every rule action recorded since index `seen`; return the new count."""
+    records = session.records
+    for r in records[seen:]:
+        print("  [ClinicRules] {} turn {}: rule '{}' (priority {}) -> {}: {}".format(r.event.value, r.turn, r.rule, r.priority, r.kind.value, r.message))
+    return len(records)
+# <<< CLINIC_DSL
+
 def load_huggingface_model(model_name):
     pipe = pipeline("text-generation", model=model_name, device_map="auto")
     return pipe
@@ -18,7 +41,8 @@ def inference_huggingface(prompt, pipe):
 
 
 def query_model(model_str, prompt, system_prompt, tries=30, timeout=20.0, image_requested=False, scene=None, max_prompt_len=2**14, clip_prompt=False):
-    if model_str not in ["gpt4", "gpt3.5", "gpt4o", 'llama-2-70b-chat', "mixtral-8x7b", "gpt-4o-mini", "llama-3-70b-instruct", "gpt4v", "claude3.5sonnet", "o1-preview"] and "_HF" not in model_str:
+    # CLINIC_DSL (groq-demo): "groq" or "groq:<model-id>" is also accepted
+    if model_str not in ["gpt4", "gpt3.5", "gpt4o", 'llama-2-70b-chat', "mixtral-8x7b", "gpt-4o-mini", "llama-3-70b-instruct", "gpt4v", "claude3.5sonnet", "o1-preview"] and "_HF" not in model_str and not model_str.startswith("groq"):
         raise Exception("No model by the name {}".format(model_str))
     for _ in range(tries):
         if clip_prompt: prompt = prompt[:max_prompt_len]
@@ -165,14 +189,34 @@ def query_model(model_str, prompt, system_prompt, tries=30, timeout=20.0, image_
                         "max_new_tokens": 200})
                 answer = ''.join(output)
                 answer = re.sub("\s+", " ", answer)
+            # >>> CLINIC_DSL (groq-demo): free Groq backend via its OpenAI-compatible API
+            elif model_str.startswith("groq"):
+                groq_model = model_str.split(":", 1)[1] if ":" in model_str else GROQ_DEFAULT_MODEL
+                messages = [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": prompt}]
+                response = openai.ChatCompletion.create(
+                        model=groq_model,
+                        messages=messages,
+                        temperature=0.05,
+                        max_tokens=200,
+                        api_key=os.environ["GROQ_API_KEY"],
+                        api_base=GROQ_API_BASE,
+                        **({"reasoning_effort": "low"} if "gpt-oss" in groq_model else {}),
+                    )
+                answer = response["choices"][0]["message"]["content"]
+                answer = re.sub("\s+", " ", answer)
+            # <<< CLINIC_DSL
             elif "HF_" in model_str:
-                input_text = system_prompt + prompt 
+                input_text = system_prompt + prompt
                 #if self.pipe is None:
                 #    self.pipe = load_huggingface_model(self.backend.replace("HF_", ""))
                 raise Exception("Sorry, fixing TODO :3") #inference_huggingface(input_text, self.pipe)
             return answer
         
         except Exception as e:
+            # CLINIC_DSL (groq-demo): show why a Groq call failed (e.g. free-tier rate limit)
+            if model_str.startswith("groq"): print("[groq] call failed, retrying in {}s: {}".format(timeout, str(e)[:200]))
             time.sleep(timeout)
             continue
     raise Exception("Max retries: timeout")
@@ -630,6 +674,7 @@ def main(api_key, replicate_api_key, inf_type, doctor_bias, patient_bias, doctor
         if rules_runtime is not None:
             rules_session = rules_runtime.start_case(scenario, _scenario_id, total_inferences, doctor_bias, patient_bias)
             doctor_agent.presentation += rules_session.case_start().feedback
+            rules_seen = print_new_rule_actions(rules_session, 0)  # groq-demo: live rule trace
         # <<< CLINIC_DSL
         for _inf_id in range(total_inferences):
             # Check for medical image request
@@ -650,6 +695,7 @@ def main(api_key, replicate_api_key, inf_type, doctor_bias, patient_bias, doctor
             # >>> CLINIC_DSL hook 2/4: DOCTOR_TURN
             parsed_cmd = parse_command(doctor_dialogue) if parse_command is not None else None
             rules_turn = rules_session.doctor_turn(doctor_dialogue, _inf_id + 1, parsed_cmd) if rules_session is not None else None
+            if rules_session is not None: rules_seen = print_new_rule_actions(rules_session, rules_seen)  # groq-demo
             if rules_turn is not None and rules_turn.stop:
                 print("ClinicRules: consultation stopped.", rules_turn.feedback.strip())
                 break
@@ -663,6 +709,7 @@ def main(api_key, replicate_api_key, inf_type, doctor_bias, patient_bias, doctor
                 # >>> CLINIC_DSL hook 3/4: DIAGNOSIS
                 if rules_session is not None:
                     rules_dx = rules_session.diagnosis(doctor_dialogue, parsed_cmd)
+                    rules_seen = print_new_rule_actions(rules_session, rules_seen)  # groq-demo
                     if rules_dx.stop or rules_dx.blocked:
                         print("ClinicRules: diagnosis {}.".format("stopped" if rules_dx.stop else "blocked"), rules_dx.feedback.strip())
                         if rules_dx.stop:
@@ -689,6 +736,7 @@ def main(api_key, replicate_api_key, inf_type, doctor_bias, patient_bias, doctor
                 # >>> CLINIC_DSL hook 4/4: TEST_RESULT
                 if rules_session is not None:
                     pi_dialogue += rules_session.test_result(pi_dialogue).feedback
+                    rules_seen = print_new_rule_actions(rules_session, rules_seen)  # groq-demo
                 # <<< CLINIC_DSL
             # Obtain response from patient
             else:
@@ -729,8 +777,13 @@ if __name__ == "__main__":
     # >>> CLINIC_DSL: new optional flags (absent = original behaviour)
     parser.add_argument('--rules', type=str, default=None, required=False, help='ClinicRules file to enforce, e.g. clinic_dsl/rules/clinic.crl')
     parser.add_argument('--command_parser', action='store_true', help='Parse doctor commands with DoctorCommand.g4 instead of substring checks')
+    parser.add_argument('--groq_api_key', type=str, default=None, required=False, help='Groq API key (otherwise read GROQ_API_KEY from .env); use --*_llm groq')
     # <<< CLINIC_DSL
-    
+
     args = parser.parse_args()
+    # >>> CLINIC_DSL (groq-demo)
+    load_dotenv_file()
+    if args.groq_api_key: os.environ["GROQ_API_KEY"] = args.groq_api_key
+    # <<< CLINIC_DSL
 
     main(args.openai_api_key, args.replicate_api_key, args.inf_type, args.doctor_bias, args.patient_bias, args.doctor_llm, args.patient_llm, args.measurement_llm, args.moderator_llm, args.num_scenarios, args.agent_dataset, args.doctor_image_request, args.total_inferences, args.anthropic_api_key, rules_path=args.rules, command_parser=args.command_parser)
