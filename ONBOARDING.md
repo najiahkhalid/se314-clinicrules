@@ -1,5 +1,7 @@
 # Onboarding: learning this project from zero
 
+> **Completely new to little languages, parsers or the paper? Read `FOUNDATIONS.md` first** (2–3 hours). It teaches the basic ideas this guide assumes.
+
 *For group members who are completely new to the project.* Follow the stages in order: big picture first, then the original project, then one rule end to end, then the details. Total time is about **6–8 hours over 3–4 days**. Do Stages 0–4 together; Stage 5 is split between members.
 
 ---

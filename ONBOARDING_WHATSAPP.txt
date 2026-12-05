@@ -3,6 +3,8 @@
 Repo: https://github.com/najiahkhalid/se314-clinicrules
 (branch: feature/clinic-dsl)
 
+⚠️ *New to little languages / parsers / the paper? Read FOUNDATIONS.md in the repo FIRST (2–3 hrs).*
+
 Follow the stages *in order*. Total time is about 6–8 hrs over 3–4 days. Do Stages 0–4 together; Stage 5 is split between us.
 
 ━━━━━━━━━━━━━━━
