@@ -1,0 +1,21 @@
+ClinicRules: loaded 17 rules from clinic_dsl/rules/clinic.crl
+Doctor [12%]: Doctor: Could you tell me when the double vision started and whether it’s worse in certain directions?
+Patient [12%]: It started about a month ago and seems worse when I look to the right or try to focus on something far away; looking straight ahead is a bit clearer.
+Doctor [25%]: Doctor: Have you noticed any drooping of your eyelids or difficulty keeping them open, especially when looking to the right?
+Patient [25%]: Yes, my right eyelid feels a bit heavier and sometimes droops, especially when I look to the right, and it’s harder to keep it fully open.
+Doctor [37%]: Doctor: Have you experienced any recent weakness or fatigue in your legs, particularly when climbing stairs or walking uphill?
+Patient [37%]: Yes, after climbing a few stairs or walking uphill I feel my legs get very tired and weak, and I have to stop and rest before I can continue.
+Doctor [50%]: Doctor: Have you noticed any difficulty swallowing, slurred speech, or changes in your voice?
+Patient [50%]: No, I haven't had any trouble swallowing, my speech sounds normal, and my voice hasn't changed at all.
+Doctor [62%]: Doctor: Have you noticed any muscle weakness or fatigue in your arms or hands, especially after using them for a while?
+  [ClinicRules] DOCTOR_TURN turn 5: rule 'turn_limit_warning' (priority 50) -> inject_prompt: Only 3 turns remain: start converging on a diagnosis and use DIAGNOSIS READY: <diagnosis>.
+Patient [62%]: Yes, after brushing my hair or typing for a while my arms feel heavy and I struggle to lift objects, but the weakness eases after I rest for a few hours.
+Doctor [75%]: Doctor: Do you notice that the weakness in your eyes or limbs gets worse later in the day or after prolonged activity?
+Patient [75%]: Yes, the drooping and double vision get noticeably worse by evening, and my arm and leg weakness intensifies after I've been active for a while, only improving after I rest for a few hours.
+Doctor [87%]: REQUEST TEST: Acetylcholine_Receptor_Antibody_Assay
+Measurement [87%]: RESULTS: Acetylcholine_Receptor_Antibodies – Present (elevated)
+Doctor [100%]: DIAGNOSIS READY: Myasthenia gravis.
+
+Correct answer: Myasthenia gravis
+Scene 0, The diagnosis was  CORRECT 100
+ClinicRules flags (scene 0): no flags

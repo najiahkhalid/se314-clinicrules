@@ -108,7 +108,7 @@ Everyone also reads **report section 8 (the 17 rules)** and picks 3–4 rules to
 1. **Report sections 11–13**: benefits vs trade-offs, when to build a DSL, and limitations. Examiners like these.
 2. **`VIVA_GUIDE.md` section 8**: quiz each other on all 36 questions. Answer out loud before reading the model answer.
 3. **`VIVA_GUIDE.md` section 9 (weak points).** Everyone must be able to answer these honestly. The most likely ones are:
-   - "Did you run it with a real LLM?" (No.)
+   - "Did you run it with a real LLM?" (Once, one case on free Groq, branch `groq-demo`. It shows the hooks work, not that accuracy improves.)
    - "Is the DSL shorter than Python?" (Not in lines; explain why it's still worth it.)
 4. **Mock viva:** one person plays the examiner and picks random questions and random rules.
 

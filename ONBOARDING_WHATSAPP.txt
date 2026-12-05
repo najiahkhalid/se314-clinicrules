@@ -71,7 +71,7 @@ Everyone: read report §8 (the 17 rules) and pick 3–4 rules to explain.
 1. Report §11–13 (trade-offs, when to build a DSL, limitations)
 2. VIVA_GUIDE.md §8: quiz each other on the 36 questions, answering out loud first
 3. VIVA_GUIDE.md §9 (weak points). Know these answers:
- • _Real LLM run?_ No.
+ • _Real LLM run?_ Once: 1 case on free Groq (branch groq-demo). Shows the hooks work, not better accuracy.
  • _DSL shorter than Python?_ Not in lines; it's worth it for the checking and readability.
 4. Mock viva: one person plays the examiner
 
