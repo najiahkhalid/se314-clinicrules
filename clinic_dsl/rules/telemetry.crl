@@ -1,0 +1,55 @@
+# ===========================================================================
+#  telemetry.crl -- ClinicRules policy for LIVE patient telemetry
+#
+#  Each reading from a bedside monitor arrives as a CASE_START event, so the
+#  rules below use the same vocabulary as clinic.crl.  A vital that the
+#  sensor did not deliver is UNKNOWN and never makes a rule fire.
+# ===========================================================================
+
+# Sensor dropout is itself information: log it (no clinical flag).
+rule spo2_sensor_dropout priority 20 on CASE_START
+  when vitals.spo2 is unknown
+then
+  log "SpO2 probe returned no value";
+end
+
+# Heart rate above 120 bpm in an adult.
+rule marked_tachycardia priority 60 on CASE_START
+  when patient.age >= 18 years and vitals.heart_rate > 120 bpm
+then
+  flag "Marked tachycardia (> 120 bpm)" severity medium;
+end
+
+# Sepsis watch: HR > 90, RR > 20 and fever together.
+rule sepsis_watch priority 90 on CASE_START
+  when vitals.heart_rate > 90 bpm and vitals.respiratory_rate > 20 per_min
+   and vitals.temperature > 38 degC
+then
+  flag "Sepsis watch: tachycardia + tachypnoea + fever" severity high;
+  require_test "Complete_Blood_Count" because "possible sepsis";
+end
+
+# 'once' = fire at most once per patient, however many readings follow.
+rule first_fever_notice priority 50 once on CASE_START
+  when vitals.temperature >= 38 degC
+then
+  flag "First fever recorded for this patient" severity low;
+  inject_prompt "Patient has a fever: re-check temperature in 30 minutes.";
+end
+
+# Severe hypoxaemia.
+rule severe_hypoxaemia priority 95 on CASE_START
+  when vitals.spo2 < 90%
+then
+  flag "SpO2 below 90 %: give oxygen and call the doctor" severity critical;
+  require_test "ECG" because "rule out cardiac cause of hypoxaemia";
+end
+
+# Shock: systolic BP <= 70. stop_consultation halts the patient's stream
+# (the executor stops processing later readings of that patient).
+rule shock_escalation priority 100 on CASE_START
+  when vitals.systolic_bp <= 70 mmHg
+then
+  flag "Profound hypotension (SBP <= 70): resuscitation team" severity critical;
+  stop_consultation "Escalated to resuscitation team; automated monitoring stopped.";
+end
