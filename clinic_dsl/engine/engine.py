@@ -38,8 +38,7 @@ from ..facts import Facts
 from ..semantics.fields import FIELDS
 from ..semantics.units import lookup_unit
 from .records import ActionRecord, Decision, EngineResult, RuleTrace
-
-Truth = bool | None  # None = UNKNOWN
+from .routing import Truth, condition_height, kleene_and, kleene_not, kleene_or
 
 
 def _norm(value: Any) -> Any:
@@ -178,25 +177,22 @@ class RuleEngine:
         Returns:
             ``True``, ``False`` or ``None`` (UNKNOWN).
         """
+        return self._eval(cond, facts, condition_height(cond))
+
+    def _eval(self, cond: Condition, facts: Facts, fuel: int) -> Truth:
+        assert fuel >= 1, "variant exhausted: the condition tree is not finite"
         if isinstance(cond, And):
-            left = self.eval_condition(cond.left, facts)
+            left = self._eval(cond.left, facts, fuel - 1)
             if left is False:
                 return False  # short-circuit
-            right = self.eval_condition(cond.right, facts)
-            if right is False:
-                return False
-            return True if (left is True and right is True) else None
+            return kleene_and(left, self._eval(cond.right, facts, fuel - 1))
         if isinstance(cond, Or):
-            left = self.eval_condition(cond.left, facts)
+            left = self._eval(cond.left, facts, fuel - 1)
             if left is True:
                 return True
-            right = self.eval_condition(cond.right, facts)
-            if right is True:
-                return True
-            return False if (left is False and right is False) else None
+            return kleene_or(left, self._eval(cond.right, facts, fuel - 1))
         if isinstance(cond, Not):
-            inner = self.eval_condition(cond.operand, facts)
-            return None if inner is None else not inner
+            return kleene_not(self._eval(cond.operand, facts, fuel - 1))
         if isinstance(cond, KnownCheck):
             known = self.eval_operand(cond.operand, facts) is not None
             return known if cond.known else not known
