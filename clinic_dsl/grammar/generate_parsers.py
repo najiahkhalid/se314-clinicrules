@@ -25,6 +25,9 @@ def main() -> int:
 
     Returns:
         0 on success, 1 if the ``antlr4`` command is missing or fails.
+
+    Requires: run from any directory; Java 11+ and ``antlr4-tools`` installed.
+    Ensures: ``generated/`` holds parsers for every grammar in :data:`GRAMMARS` when 0 is returned.
     """
     # look on PATH first, then next to this interpreter (an un-activated venv)
     tool = shutil.which("antlr4") or shutil.which("antlr4", path=str(Path(sys.executable).parent))

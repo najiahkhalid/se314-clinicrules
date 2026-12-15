@@ -1,6 +1,9 @@
 """Front end: rule text -> tokens -> parse tree -> AST.
 
 This is the only module that touches ANTLR for ClinicRules.
+
+6.102 mapping: reading 12 (grammars and parsing -- Phase 2 owns the grammar; this module only
+adds the *robustness* contract below), reading 04 (specs), reading 13 (BUG-6).
 """
 from __future__ import annotations
 
@@ -22,6 +25,9 @@ def make_parser(text: str) -> tuple[ClinicRulesParser, CollectingErrorListener]:
         text: ClinicRules source.
     Returns:
         ``(parser, listener)``; nothing has been parsed yet.
+
+    Requires: ``text`` is a string.
+    Ensures: ANTLR's console listener is removed from both lexer and parser; ``listener`` collects every error.
     """
     listener = CollectingErrorListener()
     lexer = ClinicRulesLexer(InputStream(text))
@@ -36,8 +42,17 @@ def make_parser(text: str) -> tuple[ClinicRulesParser, CollectingErrorListener]:
 def parse_tree(text: str, source_name: str = "<rules>") -> ClinicRulesParser.ProgramContext:
     """Parse ``text`` and return the raw ANTLR parse tree.
 
+    Args:
+        text: ClinicRules source.
+        source_name: file name shown in diagnostics.
+    Returns:
+        The ANTLR parse tree of the whole program.
     Raises:
-        ClinicRulesSyntaxError: if the lexer or parser reported any error.
+        ClinicRulesSyntaxError: if the lexer or parser reported any error, or the input is nested
+            so deeply that the parser's recursion limit was reached.
+
+    Requires: ``text`` is a string.
+    Ensures: never lets a ``RecursionError`` escape; on success the tree has no syntax errors.
     """
     parser, listener = make_parser(text)
     try:
@@ -59,7 +74,10 @@ def parse_rules(text: str, source_name: str = "<rules>") -> Program:
         The AST.  No semantic checks are performed here (see ``semantics.checker``).
     Raises:
         ClinicRulesSyntaxError: with every syntax error found (line:column + hint).
-    Postcondition: the returned program contains every rule in source order.
+
+    Requires: ``text`` is a string.
+    Ensures: the returned program contains every rule in source order; the only exception that can
+        escape is :class:`ClinicRulesSyntaxError` (never ``RecursionError``).
     """
     tree = parse_tree(text, source_name)
     try:
@@ -76,9 +94,16 @@ def _too_deep() -> Diagnostic:
 def parse_file(path: str | Path) -> Program:
     """Read and parse a ``.crl`` file (UTF-8).
 
+    Args:
+        path: file to read.
+    Returns:
+        The parsed program.
     Raises:
         OSError: if the file cannot be read.
         ClinicRulesSyntaxError: on syntax errors.
+
+    Requires: ``path`` names a UTF-8 text file.
+    Ensures: same as :func:`parse_rules` applied to the file's text.
     """
     p = Path(path)
     return parse_rules(p.read_text(encoding="utf-8"), source_name=str(p))

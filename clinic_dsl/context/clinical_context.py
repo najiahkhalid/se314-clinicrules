@@ -3,6 +3,11 @@
 ``ClinicalContext.from_case`` is the single place that knows the quirks of
 the JSONL files (synonymous keys, vitals stored as strings with units, age
 hidden in free text).  Rules only ever see clean, typed values.
+
+6.102 mapping: reading 06 (immutable ADT: creators ``from_case`` / constructor,
+observers ``vital`` / ``has_test`` / ``presentation``, no mutators), reading 04
+(specs), reading 05 (the constructor *copies* what it is given, so aliasing a
+caller's list cannot break the invariant).
 """
 from __future__ import annotations
 
@@ -81,6 +86,14 @@ class ClinicalContext:
     _raw_json: str = field(default="{}", repr=False, compare=False)
 
     def __post_init__(self) -> None:
+        """Copy every collection argument into a tuple and check the invariant.
+
+        Requires: arguments are of the declared types (collections may be lists).
+        Ensures: no attribute aliases an object the caller still owns; the invariant holds.
+        Raises:
+            ValueError: unknown dataset, negative ``case_id``, unknown ``sex``, or ``vitals`` that
+                are not exactly the six canonical vitals in canonical order.
+        """
         for name in ("symptoms", "negated_symptoms", "available_tests"):
             object.__setattr__(self, name, tuple(getattr(self, name)))
         object.__setattr__(self, "vitals", tuple((str(n), m) for n, m in self.vitals))
@@ -107,7 +120,10 @@ class ClinicalContext:
             A fully populated, immutable context.
         Raises:
             ValueError: if ``dataset`` is unknown.
-        Postcondition: ``ctx.vital(name)`` exists for all six canonical vitals.
+
+        Requires: ``case`` is a JSON object parsed from one dataset line.
+        Ensures: ``case`` is unchanged and not aliased by the result; ``ctx.vital(name)`` exists for
+            all six canonical vitals.
         """
         snapshot = copy.deepcopy(dict(case))  # defensive copy: later mutation of `case` cannot leak in
         if dataset in OSCE_DATASETS:
@@ -195,8 +211,15 @@ class ClinicalContext:
     def vital(self, name: str) -> Measurement:
         """Return the canonical vital ``name`` (e.g. ``"heart_rate"``).
 
+        Args:
+            name: one of :data:`VITAL_NAMES`.
+        Returns:
+            The (immutable) measurement; it may be *unknown*.
         Raises:
             KeyError: if ``name`` is not one of the six canonical vitals.
+
+        Requires: nothing.
+        Ensures: pure observer -- the context is unchanged.
         """
         for key, m in self.vitals:
             if key == name:
@@ -208,14 +231,33 @@ class ClinicalContext:
         """Objective plus present symptoms, the text rules search with ``contains``.
 
         Negated symptoms ("No chest pain") are deliberately excluded.
+
+        Requires: nothing.
+        Ensures: contains every present symptom, and no negated symptom.
         """
         return " ; ".join([self.objective, *self.symptoms]).strip(" ;")
 
     def has_test(self, name: str) -> bool:
-        """True if ``name`` matches an available test (separator/case-insensitive)."""
+        """True if ``name`` matches an available test (separator/case-insensitive).
+
+        Args:
+            name: a test name in any spelling.
+        Returns:
+            Whether some available test normalises to the same name.
+
+        Requires: ``name`` is a string.
+        Ensures: pure observer.
+        """
         target = normalize_test_name(name)
         return any(normalize_test_name(t) == target for t in self.available_tests)
 
     def raw_case(self) -> dict:
-        """Return a deep copy of the original case dict (callers may mutate it freely)."""
+        """Return a deep copy of the original case dict (callers may mutate it freely).
+
+        Returns:
+            A new dict equal to the case the context was built from.
+
+        Requires: nothing.
+        Ensures: mutating the result never changes this context (defensive copy on the way out).
+        """
         return json.loads(self._raw_json)

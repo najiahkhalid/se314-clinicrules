@@ -54,7 +54,11 @@ class ParsedUtterance:
 
     @property
     def kind(self) -> str:
-        """The single resolved kind (see module docstring)."""
+        """The single resolved kind (see module docstring).
+
+        Requires: nothing.
+        Ensures: one of ``invalid``, ``diagnosis``, ``request_test``, ``request_images``, ``question``.
+        """
         kinds = {c.kind for c in self.commands}
         if self.errors or ("diagnosis" in kinds and "request_test" in kinds):
             return "invalid"
@@ -68,31 +72,54 @@ class ParsedUtterance:
 
     @property
     def problems(self) -> tuple[str, ...]:
-        """Errors plus the ambiguity problem, if any."""
+        """Errors plus the ambiguity problem, if any.
+
+        Requires: nothing.
+        Ensures: empty exactly when the utterance has no syntax error and no diagnosis+test clash.
+        """
         kinds = {c.kind for c in self.commands}
         extra = ("both a diagnosis and a test request in one message",) if {"diagnosis", "request_test"} <= kinds else ()
         return self.errors + extra
 
     @property
     def requests_images(self) -> bool:
-        """True if a ``REQUEST IMAGES`` command is present."""
+        """True if a ``REQUEST IMAGES`` command is present.
+
+        Requires: nothing.
+        Ensures: ``True`` exactly when some command has kind ``request_images``.
+        """
         return any(c.kind == "request_images" for c in self.commands)
 
     @property
     def tests(self) -> tuple[str, ...]:
-        """All requested test names, in order."""
+        """All requested test names, in order.
+
+        Requires: nothing.
+        Ensures: one name per ``request_test`` command, in order of appearance.
+        """
         return tuple(c.argument for c in self.commands if c.kind == "request_test")
 
     @property
     def diagnosis(self) -> str | None:
-        """The diagnosis text, or ``None``."""
+        """The diagnosis text, or ``None``.
+
+        Requires: nothing.
+        Ensures: the argument of the first ``diagnosis`` command, or ``None`` if there is none.
+        """
         for c in self.commands:
             if c.kind == "diagnosis":
                 return c.argument
         return None
 
     def correction_message(self) -> str:
-        """Feedback for the doctor agent when ``kind == 'invalid'``."""
+        """Feedback for the doctor agent when ``kind == 'invalid'``.
+
+        Returns:
+            A message listing the problems and the three legal command forms.
+
+        Requires: nothing (meaningful when ``kind == "invalid"``).
+        Ensures: mentions every entry of ``problems``.
+        """
         return ("[Command error] " + "; ".join(self.problems) +
                 ". Use exactly one of: 'REQUEST TEST: <test>', 'REQUEST IMAGES', 'DIAGNOSIS READY: <diagnosis>'.")
 
@@ -139,7 +166,9 @@ def parse_doctor_utterance(text: str) -> ParsedUtterance:
         text: what the doctor agent said (any string; never raises on bad input).
     Returns:
         A :class:`ParsedUtterance`.
-    Postcondition: ``result.text == text``.
+
+    Requires: nothing -- any string (or ``None``) is accepted.
+    Ensures: never raises on bad input; ``result.text == text``.
     """
     source = "\n" + (text or "")  # leading newline = sentence boundary for the first sentence
     listener = _Listener()

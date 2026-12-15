@@ -5,6 +5,10 @@ Design: phases never print and never let an ANTLR exception escape.  They
 single :class:`ClinicRulesError` subclass that carries all of them.  The
 application (``agentclinic.py --rules``) catches that one exception type,
 prints the messages and exits cleanly -- the user never sees a traceback.
+
+6.102 mapping: reading 04/05 (a failing phase has a *specified* outcome: one exception type that
+carries every diagnostic), reading 06 (``Diagnostic`` is an immutable value), reading 13
+(precise ``line:column`` + hint messages shorten debugging).
 """
 from __future__ import annotations
 
@@ -42,7 +46,16 @@ class Diagnostic:
     hint: str = ""
 
     def format(self, source_name: str = "<rules>") -> str:
-        """Return ``file:line:col: phase error: message (hint: ...)``."""
+        """Return ``file:line:col: phase error: message (hint: ...)``.
+
+        Args:
+            source_name: file name to show.
+        Returns:
+            One line, plus an indented hint line when a hint exists.
+
+        Requires: nothing.
+        Ensures: contains the line and column of the problem.
+        """
         text = f"{source_name}:{self.line}:{self.column}: {self.phase} error: {self.message}"
         return f"{text}\n    hint: {self.hint}" if self.hint else text
 
@@ -61,7 +74,14 @@ class ClinicRulesError(Exception):
         super().__init__(self.report())
 
     def report(self) -> str:
-        """Return all diagnostics, one per line, ready to print."""
+        """Return all diagnostics, one per line, ready to print.
+
+        Returns:
+            The formatted diagnostics joined by newlines.
+
+        Requires: nothing.
+        Ensures: one formatted entry per diagnostic, in the order they were collected.
+        """
         return "\n".join(d.format(self.source_name) for d in self.diagnostics)
 
 
@@ -81,6 +101,9 @@ def suggest(word: str, candidates: tuple[str, ...] | list[str] = KEYWORDS) -> st
         candidates: the valid spellings.
     Returns:
         ``"did you mean 'when'?"`` when a close match exists, else ``""``.
+
+    Requires: nothing.
+    Ensures: the suggestion (if any) is one of ``candidates``.
     """
     match = difflib.get_close_matches(word, list(candidates), n=1, cutoff=0.75)
     return f"did you mean '{match[0]}'?" if match else ""
@@ -102,7 +125,11 @@ class CollectingErrorListener(ErrorListener):
 
     @property
     def diagnostics(self) -> tuple[Diagnostic, ...]:
-        """Recorded diagnostics (an immutable snapshot)."""
+        """Recorded diagnostics (an immutable snapshot).
+
+        Requires: nothing.
+        Ensures: a new tuple each call, so callers cannot alter the listener's internal list.
+        """
         return tuple(self._diagnostics)
 
     def syntaxError(self, recognizer, offendingSymbol, line, column, msg, e):  # noqa: N802 (ANTLR API)
