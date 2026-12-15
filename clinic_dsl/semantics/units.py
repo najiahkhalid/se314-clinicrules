@@ -9,6 +9,7 @@ converted before comparison.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from types import MappingProxyType
 from typing import Mapping
 
 
@@ -31,10 +32,10 @@ class Unit:
 
 
 #: dimension -> canonical unit name (for messages).
-CANONICAL: Mapping[str, str] = {
+CANONICAL: Mapping[str, str] = MappingProxyType({
     "frequency": "per_min", "temperature": "degC", "pressure": "mmHg",
     "fraction": "%", "age": "years", "turns": "turns", "tests": "tests",
-}
+})
 
 #: dimensions where a bare number (no unit) is allowed because it is a count.
 COUNT_DIMENSIONS = frozenset({"turns", "tests"})
@@ -51,7 +52,7 @@ _UNITS = (
     Unit("tests", "tests"), Unit("test", "tests"),
 )
 
-UNITS: Mapping[str, Unit] = {u.name: u for u in _UNITS}
+UNITS: Mapping[str, Unit] = MappingProxyType({u.name: u for u in _UNITS})
 
 
 def lookup_unit(name: str) -> Unit | None:

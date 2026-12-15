@@ -72,6 +72,10 @@ class SessionState:
     def __post_init__(self) -> None:
         if self.max_turns < 1:
             raise ValueError("max_turns must be >= 1")
+        if self.turn < 0:
+            raise ValueError("turn must be >= 0")
+        if self.test_requests < 0:
+            raise ValueError("test_requests must be >= 0")
         object.__setattr__(self, "tests_performed", tuple(self.tests_performed))
         object.__setattr__(self, "fired_once", frozenset(self.fired_once))
         object.__setattr__(self, "required_tests", tuple(self.required_tests))

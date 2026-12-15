@@ -8,6 +8,7 @@ guessing a number.  Qualitative words are kept in ``qualifier``.
 """
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass
 from typing import Any
@@ -32,6 +33,12 @@ class Measurement:
     raw: str | None = None
     source_key: str | None = None
     qualifier: str | None = None
+
+    def __post_init__(self) -> None:
+        if not self.unit:
+            raise ValueError("a measurement needs a unit")
+        if self.value is not None and not math.isfinite(self.value):
+            raise ValueError(f"measurement value must be finite, got {self.value!r}")
 
     @property
     def known(self) -> bool:
@@ -230,6 +237,7 @@ def split_negated(symptoms: list[str]) -> tuple[tuple[str, ...], tuple[str, ...]
     negated: list[str] = []
     for s in symptoms:
         (negated if _NEGATION.search(s) else present).append(s)
+    assert len(present) + len(negated) == len(symptoms)
     return tuple(present), tuple(negated)
 
 

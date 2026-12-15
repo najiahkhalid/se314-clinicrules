@@ -11,6 +11,9 @@ from dataclasses import dataclass
 from ..ast_nodes.nodes import ActionKind, Event, Severity
 from ..facts import SessionState
 
+#: the only values ``RuleTrace.outcome`` may take.
+TRACE_OUTCOMES: frozenset[str] = frozenset({"fired", "false", "unknown", "skipped_once", "skipped_stop"})
+
 
 @dataclass(frozen=True)
 class ActionRecord:
@@ -56,6 +59,10 @@ class RuleTrace:
     priority: int
     outcome: str
 
+    def __post_init__(self) -> None:
+        if self.outcome not in TRACE_OUTCOMES:
+            raise ValueError(f"unknown trace outcome {self.outcome!r}")
+
 
 @dataclass(frozen=True)
 class Decision:
@@ -74,6 +81,10 @@ class Decision:
     prompts: tuple[str, ...] = ()
     reasons: tuple[str, ...] = ()
     required_tests: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        for name in ("prompts", "reasons", "required_tests"):
+            object.__setattr__(self, name, tuple(getattr(self, name)))
 
     def feedback(self) -> str:
         """Text to show the doctor agent (empty when nothing to say)."""
@@ -98,6 +109,10 @@ class EngineResult:
     trace: tuple[RuleTrace, ...]
     decision: Decision
     state: SessionState
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "records", tuple(self.records))
+        object.__setattr__(self, "trace", tuple(self.trace))
 
     @property
     def fired(self) -> tuple[str, ...]:

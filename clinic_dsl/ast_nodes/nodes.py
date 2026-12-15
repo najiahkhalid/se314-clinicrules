@@ -98,6 +98,8 @@ class FieldPath:
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "parts", tuple(self.parts))
+        if len(self.parts) < 2:
+            raise ValueError("a field path needs at least two parts, e.g. vitals.heart_rate")
 
     @property
     def dotted(self) -> str:

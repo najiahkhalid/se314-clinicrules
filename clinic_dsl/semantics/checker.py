@@ -21,7 +21,8 @@ All problems are collected; one :class:`ClinicRulesSemanticError` lists them all
 from __future__ import annotations
 
 import difflib
-from typing import Iterable
+from types import MappingProxyType
+from typing import Iterable, Mapping
 
 from ..ast_nodes.nodes import (
     Action, ActionKind, And, CompOp, Comparison, Condition, Event, FieldPath, KnownCheck,
@@ -36,10 +37,10 @@ from .units import CANONICAL, COUNT_DIMENSIONS, UNITS, lookup_unit
 PRIORITY_MIN, PRIORITY_MAX = 1, 100
 
 #: actions that only make sense for one event.
-ACTION_EVENTS: dict[ActionKind, frozenset[Event]] = {
+ACTION_EVENTS: Mapping[ActionKind, frozenset[Event]] = MappingProxyType({
     ActionKind.BLOCK_DIAGNOSIS: frozenset({Event.DIAGNOSIS}),
     ActionKind.DENY_TEST: frozenset({Event.DOCTOR_TURN}),
-}
+})
 
 _ORDER_OPS = {CompOp.LT, CompOp.LE, CompOp.GT, CompOp.GE}
 _EQ_OPS = {CompOp.EQ, CompOp.NEQ}
