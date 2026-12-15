@@ -106,6 +106,7 @@ class RuleEngine:
         trace: list[RuleTrace] = []
         fired_once = set(state.fired_once)
         required = list(state.required_tests)
+        required_seen = {normalize_test_name(t) for t in required}      # compare by normalised name (BUG-2)
         stopped = False
         for rule in self._by_event[event]:
             prio = int(rule.priority)
@@ -128,7 +129,9 @@ class RuleEngine:
                     turn=state.turn, rule=rule.name, priority=prio, kind=action.kind,
                     message=action.message, severity=action.severity, test=action.test,
                 ))
-                if action.kind is ActionKind.REQUIRE_TEST and action.test and action.test not in required:
+                if (action.kind is ActionKind.REQUIRE_TEST and action.test
+                        and normalize_test_name(action.test) not in required_seen):
+                    required_seen.add(normalize_test_name(action.test))
                     required.append(action.test)
                 if action.kind is ActionKind.STOP_CONSULTATION:
                     stopped = True
@@ -148,6 +151,7 @@ class RuleEngine:
         prompts: list[str] = []
         reasons: list[str] = []
         required: list[str] = []
+        required_seen: set[str] = set()
         for r in records:
             if r.kind is ActionKind.INJECT_PROMPT and r.message not in prompts:
                 prompts.append(r.message)
@@ -155,10 +159,13 @@ class RuleEngine:
                 reasons.append(r.message)
             elif r.kind is ActionKind.REQUIRE_TEST:
                 text = f"Please request {r.test}" + (f": {r.message}" if r.message else ".")
-                if text not in prompts:
-                    prompts.append(text)
-                if r.test not in required:
-                    required.append(r.test or "")
+                is_new_test = bool(r.test) and normalize_test_name(r.test) not in required_seen
+                if is_new_test or not r.test:
+                    if text not in prompts:
+                        prompts.append(text)
+                if is_new_test:
+                    required_seen.add(normalize_test_name(r.test))
+                    required.append(r.test)
         stop = ActionKind.STOP_CONSULTATION in kinds
         return Decision(
             stop=stop,
