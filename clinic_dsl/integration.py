@@ -52,6 +52,9 @@ class HookOutcome:
     records: tuple[ActionRecord, ...]
     feedback: str
 
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "records", tuple(self.records))
+
     @property
     def stop(self) -> bool:
         """A ``stop_consultation`` fired."""
@@ -161,6 +164,7 @@ class RulesSession:
             The outcome; ``test_denied`` means "do not call the measurement agent".
         Postcondition: a performed test is added to ``state.tests_performed``.
         """
+        assert turn >= 1, f"doctor turns are 1-based, got {turn}"
         self._state = replace(self._state, turn=turn)
         info = command_info(text, parsed)
         r = self._run(Event.DOCTOR_TURN, info)

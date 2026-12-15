@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
+from types import MappingProxyType
 from typing import Any, Callable, Mapping
 
 from ..ast_nodes.nodes import Event
@@ -98,4 +99,4 @@ _SPECS = (
     FieldSpec("test.result", FieldType.TEXT, lambda f: f.test.result if f.test else None, events=frozenset({Event.TEST_RESULT}), doc="measurement agent's answer"),
 )
 
-FIELDS: Mapping[str, FieldSpec] = {s.path: s for s in _SPECS}
+FIELDS: Mapping[str, FieldSpec] = MappingProxyType({s.path: s for s in _SPECS})

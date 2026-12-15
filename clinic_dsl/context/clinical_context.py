@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 import json
 from dataclasses import dataclass, field
+from types import MappingProxyType
 from typing import Any, Mapping
 
 from .normalize import (
@@ -17,16 +18,22 @@ from .normalize import (
 )
 
 #: canonical vital name -> JSON keys that mean the same thing, in preference order.
-VITAL_SYNONYMS: Mapping[str, tuple[str, ...]] = {
+VITAL_SYNONYMS: Mapping[str, tuple[str, ...]] = MappingProxyType({   # read-only: no module can edit it
     "heart_rate": ("Heart_Rate", "Pulse", "HR", "Pulse_Rate"),
     "respiratory_rate": ("Respiratory_Rate", "Respirations", "RR", "Respiration_Rate"),
     "temperature": ("Temperature", "Temp", "Body_Temperature"),
     "blood_pressure": ("Blood_Pressure", "BP", "Blood_Pressure_Right_Upper_Extremity"),
     "spo2": ("Oxygen_Saturation", "SO2", "SpO2", "Pulse_Oximetry", "O2_Saturation"),
-}
+})
 
 #: datasets whose lines follow the OSCE schema (vs the NEJM question schema).
 OSCE_DATASETS = ("MedQA", "MedQA_Ext", "MIMICIV")
+
+#: every dataset name a context may carry.
+KNOWN_DATASETS: tuple[str, ...] = OSCE_DATASETS + ("NEJM", "NEJM_Ext")
+
+#: the six canonical vitals, in the order ``ClinicalContext.vitals`` stores them.
+VITAL_NAMES: tuple[str, ...] = ("heart_rate", "respiratory_rate", "temperature", "systolic_bp", "diastolic_bp", "spo2")
 
 
 def _find_key(d: Mapping[str, Any], names: tuple[str, ...]) -> str | None:
@@ -72,6 +79,19 @@ class ClinicalContext:
     history: str = ""
     available_tests: tuple[str, ...] = ()
     _raw_json: str = field(default="{}", repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        for name in ("symptoms", "negated_symptoms", "available_tests"):
+            object.__setattr__(self, name, tuple(getattr(self, name)))
+        object.__setattr__(self, "vitals", tuple((str(n), m) for n, m in self.vitals))
+        if self.dataset not in KNOWN_DATASETS:
+            raise ValueError(f"unknown dataset {self.dataset!r}")
+        if self.case_id < 0:
+            raise ValueError("case_id must be >= 0")
+        if self.sex not in ("female", "male", None):
+            raise ValueError(f"sex must be 'female', 'male' or None, got {self.sex!r}")
+        if tuple(n for n, _ in self.vitals) != VITAL_NAMES:
+            raise ValueError(f"vitals must be exactly {VITAL_NAMES} in that order")
 
     # ------------------------------------------------------------ factories
 
