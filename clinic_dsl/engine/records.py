@@ -3,6 +3,10 @@
 Actions never print or call the LLM.  They produce :class:`ActionRecord`
 values; the host (``agentclinic.py`` hook, demo, tests) decides what to do
 with them.  This keeps the engine pure and testable.
+
+6.102 mapping: reading 06 (immutable result types), reading 05 (``Decision`` is
+the *resolved* result of conflicting actions: vetoes win, so the spec is
+deterministic and does not depend on rule order for vetoes).
 """
 from __future__ import annotations
 
@@ -42,7 +46,14 @@ class ActionRecord:
     test: str | None = None
 
     def as_dict(self) -> dict:
-        """JSON-friendly view (a new dict each call)."""
+        """JSON-friendly view (a new dict each call).
+
+        Returns:
+            A dict with the record's fields; enum members are replaced by their values.
+
+        Requires: nothing.
+        Ensures: mutating the result never changes the record.
+        """
         return {
             "case_id": self.case_id, "dataset": self.dataset, "event": self.event.value, "turn": self.turn,
             "rule": self.rule, "priority": self.priority, "action": self.kind.value, "message": self.message,
@@ -60,6 +71,13 @@ class RuleTrace:
     outcome: str
 
     def __post_init__(self) -> None:
+        """Check ``outcome``.
+
+        Requires: nothing.
+        Ensures: ``outcome`` is a member of :data:`TRACE_OUTCOMES`.
+        Raises:
+            ValueError: for an unknown outcome word.
+        """
         if self.outcome not in TRACE_OUTCOMES:
             raise ValueError(f"unknown trace outcome {self.outcome!r}")
 
@@ -83,11 +101,23 @@ class Decision:
     required_tests: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
+        """Copy the three text collections into tuples.
+
+        Requires: arguments may be lists.
+        Ensures: no attribute aliases a caller-owned list.
+        """
         for name in ("prompts", "reasons", "required_tests"):
             object.__setattr__(self, name, tuple(getattr(self, name)))
 
     def feedback(self) -> str:
-        """Text to show the doctor agent (empty when nothing to say)."""
+        """Text to show the doctor agent (empty when nothing to say).
+
+        Returns:
+            ``"[Clinic rules] ..."`` pieces joined by spaces, reasons before prompts.
+
+        Requires: nothing.
+        Ensures: ``""`` exactly when there are neither reasons nor prompts.
+        """
         parts = list(self.reasons) + list(self.prompts)
         return " ".join(f"[Clinic rules] {p}" for p in parts)
 
@@ -111,10 +141,19 @@ class EngineResult:
     state: SessionState
 
     def __post_init__(self) -> None:
+        """Copy ``records`` and ``trace`` into tuples.
+
+        Requires: arguments may be lists.
+        Ensures: no attribute aliases a caller-owned list.
+        """
         object.__setattr__(self, "records", tuple(self.records))
         object.__setattr__(self, "trace", tuple(self.trace))
 
     @property
     def fired(self) -> tuple[str, ...]:
-        """Names of the rules that fired, in order."""
+        """Names of the rules that fired, in order.
+
+        Requires: nothing.
+        Ensures: one name per trace entry whose outcome is ``"fired"``, in trace order.
+        """
         return tuple(t.rule for t in self.trace if t.outcome == "fired")

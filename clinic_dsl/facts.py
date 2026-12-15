@@ -4,6 +4,10 @@
 (``SessionState``) + the event payload (doctor command or test result).
 Every class is a frozen dataclass; "changing" state means creating a new
 object with :func:`dataclasses.replace`.
+
+6.102 mapping: reading 06 (immutable types have no mutators; ``replace`` is a
+*producer*), reading 05 (constructors reject impossible values instead of
+storing them -- fail early, 6.102 reading 13 "Debugging").
 """
 from __future__ import annotations
 
@@ -32,6 +36,13 @@ class CommandInfo:
     diagnosis: str | None = None
 
     def __post_init__(self) -> None:
+        """Check the command kind.
+
+        Requires: nothing.
+        Ensures: ``kind`` is one of :data:`COMMAND_KINDS`.
+        Raises:
+            ValueError: if ``kind`` is not a known command kind.
+        """
         if self.kind not in COMMAND_KINDS:
             raise ValueError(f"unknown command kind {self.kind!r}")
 
@@ -70,6 +81,14 @@ class SessionState:
     required_tests: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
+        """Copy collections into immutable ones and reject impossible counters.
+
+        Requires: collections may be lists/sets (they are copied, never aliased).
+        Ensures: ``max_turns >= 1``, ``turn >= 0``, ``test_requests >= 0``; every collection attribute is
+            a tuple/frozenset owned by this object.
+        Raises:
+            ValueError: if a counter violates the bounds above.
+        """
         if self.max_turns < 1:
             raise ValueError("max_turns must be >= 1")
         if self.turn < 0:
@@ -82,7 +101,11 @@ class SessionState:
 
     @property
     def turns_left(self) -> int:
-        """Doctor turns remaining after the current one (never negative)."""
+        """Doctor turns remaining after the current one (never negative).
+
+        Requires: nothing.
+        Ensures: ``result == max(max_turns - turn, 0)``.
+        """
         return max(self.max_turns - self.turn, 0)
 
 

@@ -23,6 +23,12 @@ Evaluation model
   A single ``block_diagnosis`` overrides the doctor's diagnosis attempt.
 * **Pure.**  ``evaluate`` does not mutate anything; it returns records and
   a *new* ``SessionState``.
+
+6.102 mapping: reading 04/05 (every public method states ``Requires`` / ``Ensures``;
+the spec is declarative -- *what* a decision is, not how the loop builds it),
+reading 11 (``eval_condition`` is structural recursion over the recursive
+``Condition`` type; see ``routing.py`` for the termination argument), reading 10
+(``evaluate`` is a pure function of its arguments).
 """
 from __future__ import annotations
 
@@ -55,6 +61,15 @@ def words_contain(haystack: Any, needle: str) -> bool:
 
     ``words_contain("12 lead ecg", "ecg")`` is True but
     ``words_contain("electrocardiogram", "ct")`` is False (whole words only).
+
+    Args:
+        haystack: normalised text (anything else counts as "no match").
+        needle: normalised word sequence to look for.
+    Returns:
+        Whether ``needle`` occurs in ``haystack`` delimited by spaces.
+
+    Requires: nothing.
+    Ensures: ``False`` whenever ``haystack`` is not a string.
     """
     return isinstance(haystack, str) and f" {needle} " in f" {haystack} "
 
@@ -78,11 +93,24 @@ class RuleEngine:
 
     @property
     def program(self) -> Program:
-        """The (immutable) program being interpreted."""
+        """The (immutable) program being interpreted.
+
+        Requires: nothing.
+        Ensures: the same program the engine was built with.
+        """
         return self._program
 
     def ordered_rules(self, event: Event) -> tuple[Rule, ...]:
-        """Rules for ``event`` in evaluation order (priority desc, then source order)."""
+        """Rules for ``event`` in evaluation order (priority desc, then source order).
+
+        Args:
+            event: the event of interest.
+        Returns:
+            A tuple (possibly empty) of the rules declared ``on event``.
+
+        Requires: nothing.
+        Ensures: priorities are non-increasing along the result; equal priorities keep source order.
+        """
         return self._by_event[event]
 
     # --------------------------------------------------------------- events
@@ -96,10 +124,12 @@ class RuleEngine:
         Returns:
             Records of executed actions, a per-rule trace, the resolved
             decision and the successor session state.
-        Postconditions:
-            * ``facts`` is unchanged;
-            * records are ordered by firing order;
-            * ``result.state.fired_once`` contains every ``once`` rule that fired.
+
+        Requires: the program passed ``check_program`` and ``facts`` matches ``event``
+            (e.g. ``facts.command`` is set for DOCTOR_TURN).
+        Ensures: ``facts`` is unchanged; records are in firing order; ``result.state.fired_once``
+            contains every ``once`` rule that fired; once a ``stop_consultation`` fired, every later
+            rule is traced ``skipped_stop``; ``required_tests`` has no two names that normalise alike.
         """
         state = facts.state
         records: list[ActionRecord] = []
@@ -146,6 +176,11 @@ class RuleEngine:
             records: actions in firing order.
         Returns:
             The decision; vetoes and stop are OR-ed, texts kept in order without duplicates.
+
+        Requires: every record has ``kind`` set; ``require_test`` records have a ``test``.
+        Ensures: ``stop``, ``diagnosis_blocked`` and ``test_denied`` are true exactly when a record of
+            that kind exists (so the result does not depend on record order); ``required_tests`` has
+            no two names that normalise alike.
         """
         kinds = {r.kind for r in records}
         prompts: list[str] = []
@@ -181,8 +216,21 @@ class RuleEngine:
     def eval_condition(self, cond: Condition, facts: Facts) -> Truth:
         """Evaluate a condition with Kleene three-valued logic.
 
+        Structural recursion over the ``Condition`` type (6.102 reading 11): leaves are the
+        base cases, ``Not`` / ``And`` / ``Or`` recurse on direct children.  Terminates because
+        each call is on a strictly smaller tree (see ``routing.condition_height``).
+
+        Args:
+            cond: the condition to evaluate.
+            facts: case context, dialogue state and event payload.
         Returns:
             ``True``, ``False`` or ``None`` (UNKNOWN).
+        Raises:
+            TypeError: if ``cond`` is not a condition node.
+
+        Requires: ``cond`` passed the semantic checker (fields exist, types and units agree).
+        Ensures: pure -- ``facts`` is unchanged; ``And`` / ``Or`` short-circuit on ``False`` / ``True``
+            but never change the Kleene value.
         """
         return self._eval(cond, facts, condition_height(cond))
 
@@ -211,6 +259,17 @@ class RuleEngine:
         """Return the runtime value of an operand (``None`` = unknown).
 
         Quantities are converted to the canonical unit of their dimension.
+
+        Args:
+            op: the operand.
+            facts: where field values are read from.
+        Returns:
+            A float, string, tuple (lists) or ``None`` when a field value is unknown.
+        Raises:
+            TypeError: if ``op`` is not an operand node.
+
+        Requires: a ``FieldPath`` names a field of the registry (guaranteed by the checker).
+        Ensures: pure; a ``Quantity`` is returned in its dimension's canonical unit.
         """
         if isinstance(op, Quantity):
             if op.unit is None:

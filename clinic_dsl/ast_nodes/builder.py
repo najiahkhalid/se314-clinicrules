@@ -24,6 +24,9 @@ def unquote(token_text: str) -> str:
         token_text: raw token text including the surrounding quotes.
     Returns:
         The literal value.
+
+    Requires: ``token_text`` is a STRING token (starts and ends with ``"``).
+    Ensures: inverse of ``printer.quote``.
     """
     body = token_text[1:-1]
     out: list[str] = []

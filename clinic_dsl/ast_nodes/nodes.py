@@ -5,6 +5,11 @@ never be mutated, so it can be shared between the semantic checker, the
 pretty-printer and the engine without defensive copies.  Collections are
 stored as tuples (immutable); constructors that receive lists convert them.
 
+6.102 mapping: reading 11 (``Condition`` is a recursive data type: leaves ``Comparison`` /
+``KnownCheck``, recursive cases ``Not`` / ``And`` / ``Or``), reading 06 (frozen dataclasses
+= immutable ADT values with no mutators), reading 09 (``==`` is structural; ``line`` /
+``column`` are excluded so equality means *same program*).
+
 Structural equality (``==``) compares only the program meaning -- the
 ``line`` field is excluded from comparison (``compare=False``) so that a
 re-parsed, pretty-printed program equals the original (round-trip test).
@@ -97,13 +102,24 @@ class FieldPath:
     column: int = field(default=0, compare=False)
 
     def __post_init__(self) -> None:
+        """Copy ``parts`` into a tuple and check the invariant.
+
+        Requires: ``parts`` may be a list.
+        Ensures: ``len(parts) >= 2``.
+        Raises:
+            ValueError: if fewer than two parts are given.
+        """
         object.__setattr__(self, "parts", tuple(self.parts))
         if len(self.parts) < 2:
             raise ValueError("a field path needs at least two parts, e.g. vitals.heart_rate")
 
     @property
     def dotted(self) -> str:
-        """Return the path as written: ``"vitals.heart_rate"``."""
+        """Return the path as written: ``"vitals.heart_rate"``.
+
+        Requires: nothing.
+        Ensures: the parts joined by ``"."``.
+        """
         return ".".join(self.parts)
 
 
@@ -240,5 +256,8 @@ class Program:
             event: the event of interest.
         Returns:
             A tuple (possibly empty); the program itself is not modified.
+
+        Requires: nothing.
+        Ensures: a new tuple holding exactly the rules with ``rule.event is event``, in source order.
         """
         return tuple(r for r in self.rules if r.event is event)

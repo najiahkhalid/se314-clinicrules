@@ -4,6 +4,9 @@ The registry is the contract between the language and the host program.
 For each path it records the value type, the physical dimension (for unit
 checking), the events in which the value exists, the allowed values of
 enumerated text fields, and the getter that reads it from :class:`Facts`.
+
+6.102 mapping: reading 05/06 (the registry is the *contract* between language and host;
+``FIELDS`` is a read-only view so clients cannot change the contract at run time -- BUG-4).
 """
 from __future__ import annotations
 

@@ -5,6 +5,11 @@ returns a :class:`Measurement`.  A value that cannot be read as a number
 (``"Within normal range"``, ``"Normothermic"``, ``None``) yields
 ``value=None`` -- the rules engine treats that as *unknown* rather than
 guessing a number.  Qualitative words are kept in ``qualifier``.
+
+6.102 mapping: reading 04/05 (every function below states ``Requires`` /
+``Ensures``), reading 06 (``Measurement`` is an immutable value type; the
+parsers are *creators*), reading 02 (the partitions each parser is tested on
+are listed in ``tests/test_p1_partitions_normalize.py``).
 """
 from __future__ import annotations
 
@@ -18,7 +23,7 @@ _NUM = r"(\d+(?:\.\d+)?)"
 
 @dataclass(frozen=True)
 class Measurement:
-    """A normalised measurement.
+    """A normalised measurement (immutable value type).
 
     Attributes:
         value: number in the canonical unit, or ``None`` when unknown.
@@ -26,6 +31,8 @@ class Measurement:
         raw: original text (``str(raw_value)``), or ``None`` if the key was absent.
         source_key: JSON key the value came from (e.g. ``"Pulse"``), or ``None``.
         qualifier: lower-case qualitative description when no number was found.
+
+    Invariant: ``unit`` is non-empty and ``value`` is ``None`` or a finite number.
     """
 
     value: float | None
@@ -42,11 +49,16 @@ class Measurement:
 
     @property
     def known(self) -> bool:
-        """True when a numeric value was extracted."""
+        """Whether a numeric value was extracted.
+
+        Requires: nothing.
+        Ensures: result is ``True`` exactly when ``value is not None``.
+        """
         return self.value is not None
 
 
 def _qualifier(text: str) -> str | None:
+    """Return the first recognised qualitative phrase in ``text`` (lower-case), else the text itself or ``None``."""
     t = text.lower()
     for word in ("normothermic", "within normal", "normal", "elevated", "low", "not provided", "not specified", "not applicable"):
         if word in t:
@@ -59,8 +71,15 @@ def repair_mojibake(text: str) -> str:
 
     Upstream ``agentclinic.py`` opens the JSONL files with ``open(path, "r")``,
     i.e. the platform encoding; on Windows that is cp1252, which turns ``°``
-    into ``Â°`` and ``℃`` into ``â„ƒ``.  Text that is already correct is
-    returned unchanged.
+    into ``Â°`` and ``℃`` into ``â„ƒ``.
+
+    Args:
+        text: any string.
+    Returns:
+        The repaired string.
+
+    Requires: nothing.
+    Ensures: text that contains no mojibake marker, or cannot be repaired, is returned unchanged.
     """
     if not any(ch in text for ch in "ÂÃâ"):
         return text
@@ -93,15 +112,21 @@ _RANGE_TAIL = re.compile(r"\s*(?:to|-|–)\s*" + _NUM)
 def parse_rate(raw: Any, unit: str, source_key: str | None = None) -> Measurement:
     """Parse heart or respiratory rate, e.g. ``"72 bpm"``, ``"90/min"``, ``"16 breaths/min"``.
 
-    A range such as ``"varying from 88 to 110 bpm"`` returns the **upper** bound
-    (conservative for triage).
+    The reading is the **first** number in the text.  Only when that number is
+    directly followed by ``to`` / ``-`` and a second number is the text a range
+    (``"varying from 88 to 110 bpm"``) and the **upper** bound is returned
+    (conservative for triage).  A reference range elsewhere in the text
+    (``"72 bpm (normal 60-100)"``) is *not* the patient's reading and is ignored.
 
     Args:
-        raw: the stored value.
+        raw: the stored value (any JSON value).
         unit: canonical unit to report (``"bpm"`` or ``"per_min"``).
         source_key: JSON key, for provenance.
     Returns:
-        The measurement (``value=None`` when no number is present).
+        The measurement; ``value`` is ``None`` when the text contains no number.
+
+    Requires: ``unit`` is non-empty.
+    Ensures: ``result.unit == unit``; a known value equals a number that occurs in the text.
     """
     text = _flatten(raw)
     if text is None:
@@ -126,8 +151,14 @@ def parse_temperature(raw: Any, source_key: str | None = None) -> Measurement:
     A Celsius reading is preferred when both scales are given; a Fahrenheit-only
     reading is converted with C = (F - 32) * 5/9, rounded to 0.1.
 
+    Args:
+        raw: the stored value (any JSON value).
+        source_key: JSON key, for provenance.
     Returns:
-        Measurement in ``degC``.
+        Measurement in ``degC`` (unknown when no scale-marked number is present).
+
+    Requires: nothing.
+    Ensures: ``result.unit == "degC"``; ``"100.4°F"`` yields ``38.0``.
     """
     text = _flatten(raw)
     if text is None:
@@ -148,8 +179,14 @@ def parse_temperature(raw: Any, source_key: str | None = None) -> Measurement:
 def parse_blood_pressure(raw: Any, source_key: str | None = None) -> tuple[Measurement, Measurement]:
     """Parse ``"135/80 mmHg"`` or ``"132/79 mm Hg"`` into (systolic, diastolic) in mmHg.
 
+    Args:
+        raw: the stored value (any JSON value).
+        source_key: JSON key, for provenance.
     Returns:
         Two measurements; both unknown when no ``a/b`` pattern exists.
+
+    Requires: nothing.
+    Ensures: both results have unit ``mmHg``; a ``a/b`` pattern gives ``(a, b)`` in that order.
     """
     text = _flatten(raw)
     if text is None:
@@ -169,8 +206,14 @@ def parse_blood_pressure(raw: Any, source_key: str | None = None) -> tuple[Measu
 def parse_spo2(raw: Any, source_key: str | None = None) -> Measurement:
     """Parse oxygen saturation, e.g. ``"98% on room air"`` or ``"80%"``.
 
+    Args:
+        raw: the stored value (any JSON value).
+        source_key: JSON key, for provenance.
     Returns:
         Measurement in ``%`` (the first percentage, i.e. the room-air reading).
+
+    Requires: nothing.
+    Ensures: ``result.unit == "%"``; a number without ``%`` is *unknown*, never guessed.
     """
     text = _flatten(raw)
     if text is None:
@@ -191,8 +234,13 @@ def parse_age(text: Any) -> Measurement:
     ``"Newborn"`` / ``"neonate"`` without a number gives 0 years.  The result is
     rounded to 4 decimals so that e.g. 3 months == 0.25 years exactly.
 
+    Args:
+        text: free text (any JSON value).
     Returns:
-        Measurement in ``years`` (unknown when no age is stated, e.g. "23-year-old" missing).
+        Measurement in ``years`` (unknown when no age is stated).
+
+    Requires: nothing.
+    Ensures: ``result.unit == "years"``; a known age is ``>= 0``.
     """
     s = _flatten(text)
     if s is None:
@@ -215,6 +263,14 @@ def parse_sex(text: Any) -> str | None:
 
     Female words are checked first because "female" contains "male" (word
     boundaries also prevent "woman" matching "man").
+
+    Args:
+        text: demographics text (any JSON value).
+    Returns:
+        ``"female"``, ``"male"`` or ``None`` when no sex word is present.
+
+    Requires: nothing.
+    Ensures: the result is one of ``"female"``, ``"male"``, ``None``.
     """
     s = _flatten(text)
     if not s:
@@ -236,6 +292,14 @@ def split_negated(symptoms: list[str]) -> tuple[tuple[str, ...], tuple[str, ...]
 
     ``["Nausea", "No vomiting"]`` -> ``(("Nausea",), ("No vomiting",))``.
     This is a heuristic (NegEx-style prefix check); it is documented as a limitation.
+
+    Args:
+        symptoms: symptom strings (not modified).
+    Returns:
+        ``(present, negated)``; order inside each tuple follows the input.
+
+    Requires: every element is a string.
+    Ensures: ``present + negated`` is a permutation of ``symptoms`` (nothing lost, nothing added).
     """
     present: list[str] = []
     negated: list[str] = []
@@ -249,5 +313,13 @@ def normalize_test_name(name: str) -> str:
     """Canonical form used to compare test names.
 
     ``"Chest_X-Ray"``, ``"chest x-ray"`` and ``"CHEST X RAY"`` all become ``"chest x ray"``.
+
+    Args:
+        name: a test name.
+    Returns:
+        Lower-case name with runs of whitespace, ``_`` and ``-`` collapsed to one space.
+
+    Requires: ``name`` is a string.
+    Ensures: idempotent -- ``normalize_test_name(normalize_test_name(x)) == normalize_test_name(x)``.
     """
     return re.sub(r"[\s_\-]+", " ", name).strip().lower()

@@ -41,6 +41,9 @@ def load_test_catalogue(root: str = str(REPO_ROOT)) -> frozenset[str]:
         root: folder containing the ``.jsonl`` files.
     Returns:
         Normalised names (see :func:`normalize_test_name`).
+
+    Requires: ``root`` is a directory path (missing dataset files are skipped, not an error).
+    Ensures: an immutable ``frozenset``; the result is cached per ``root``.
     """
     names: set[str] = set()
     base = Path(root)

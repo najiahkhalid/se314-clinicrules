@@ -5,6 +5,9 @@ canonical unit with ``canonical = value * factor + offset``.  Comparing a
 field with a quantity of another dimension (heart rate vs ``degC``) is a
 semantic error; a quantity in a compatible unit (``100.4 degF``) is
 converted before comparison.
+
+6.102 mapping: reading 06 (``Unit`` is an immutable value type), reading 05 (the registries
+below are read-only ``MappingProxyType`` views, so no module can change them -- BUG-4).
 """
 from __future__ import annotations
 
@@ -27,6 +30,14 @@ class Unit:
 
         Rounding removes binary floating-point noise so that boundaries are
         exact, e.g. ``100.4 degF`` == ``38 degC``.
+
+        Args:
+            value: a number in this unit.
+        Returns:
+            The number in the dimension's canonical unit.
+
+        Requires: ``value`` is finite.
+        Ensures: pure; ``Unit("degF", ...).to_canonical(100.4) == 38.0``.
         """
         return round(value * self.factor + self.offset, 6)
 
@@ -56,5 +67,14 @@ UNITS: Mapping[str, Unit] = MappingProxyType({u.name: u for u in _UNITS})
 
 
 def lookup_unit(name: str) -> Unit | None:
-    """Return the :class:`Unit` called ``name`` (case-sensitive), or ``None``."""
+    """Return the :class:`Unit` called ``name`` (case-sensitive), or ``None``.
+
+    Args:
+        name: unit identifier as written in a rule (``"bpm"``, ``"degF"``).
+    Returns:
+        The unit, or ``None`` when no such unit exists.
+
+    Requires: nothing.
+    Ensures: pure lookup; ``lookup_unit("BPM") is None`` (case-sensitive).
+    """
     return UNITS.get(name)

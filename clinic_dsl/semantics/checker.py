@@ -70,8 +70,10 @@ class SemanticChecker:
             The same program, unchanged (so calls can be chained).
         Raises:
             ClinicRulesSemanticError: listing every problem found.
-        Postcondition: if no exception is raised, the engine can evaluate every
-            rule without type, unit or lookup failures.
+
+        Requires: ``program`` came from ``parse_rules``.
+        Ensures: if no exception is raised, the engine can evaluate every rule without type, unit or
+            lookup failures; ``program`` is unchanged.
         """
         self._diags = []
         seen: dict[str, Rule] = {}
@@ -267,7 +269,16 @@ class SemanticChecker:
 def check_program(program: Program, source_name: str = "<rules>", test_catalogue: Iterable[str] | None = None) -> Program:
     """Convenience wrapper: ``SemanticChecker(test_catalogue).check(program)``.
 
+    Args:
+        program: AST from ``parse_rules``.
+        source_name: file name for messages.
+        test_catalogue: normalised valid test names; defaults to the datasets' catalogue.
+    Returns:
+        ``program``, unchanged.
     Raises:
         ClinicRulesSemanticError: if any check fails.
+
+    Requires: ``program`` came from ``parse_rules``.
+    Ensures: same as :meth:`SemanticChecker.check`.
     """
     return SemanticChecker(test_catalogue).check(program, source_name)
