@@ -9,6 +9,9 @@ requires them, using the precedence table of the grammar:
 """
 from __future__ import annotations
 
+import re
+from decimal import Decimal
+
 from .nodes import (
     Action, ActionKind, And, Comparison, Condition, FieldPath, KnownCheck,
     ListLit, Not, Operand, Or, Program, Quantity, Rule, StringLit,
@@ -17,9 +20,16 @@ from .nodes import (
 _PREC_OR, _PREC_AND, _PREC_NOT, _PREC_ATOM = 1, 2, 3, 4
 
 
+#: what the lexer accepts as a number (``NUMBER`` in ClinicRules.g4); no sign, no exponent.
+_NUMBER_TOKEN = re.compile(r"\d+(\.\d+)?")
+
+
 def format_number(value: float) -> str:
     """Return ``90`` for 90.0 and ``38.5`` for 38.5 (no trailing ``.0``)."""
-    return str(int(value)) if float(value).is_integer() else repr(float(value))
+    number = float(value)
+    text = str(int(number)) if number.is_integer() else format(Decimal(repr(number)), "f")
+    assert _NUMBER_TOKEN.fullmatch(text.lstrip("-")), f"not a ClinicRules number: {text!r}"
+    return text
 
 
 def quote(text: str) -> str:

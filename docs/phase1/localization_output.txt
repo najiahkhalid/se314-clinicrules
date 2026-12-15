@@ -1,0 +1,6 @@
+BUG-1 format_number: original logic -> AssertionError: format_number(1e-05) = '1e-05' is not a grammar NUMBER
+BUG-1 format_number: fixed version  -> assertion holds
+BUG-2 required tests: original logic -> AssertionError: required_tests ['ECG', 'ecg'] holds one test under two spellings
+BUG-2 required tests: fixed version  -> assertion holds
+BUG-3 parse_rate: original logic -> AssertionError: parse_rate('72 bpm (normal 60-100)') = 100.0; the reading is [72.0]
+BUG-3 parse_rate: fixed version  -> assertion holds

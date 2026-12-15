@@ -87,6 +87,9 @@ def _flatten(raw: Any) -> str | None:
     return repair_mojibake(str(raw))
 
 
+_RANGE_TAIL = re.compile(r"\s*(?:to|-|–)\s*" + _NUM)
+
+
 def parse_rate(raw: Any, unit: str, source_key: str | None = None) -> Measurement:
     """Parse heart or respiratory rate, e.g. ``"72 bpm"``, ``"90/min"``, ``"16 breaths/min"``.
 
@@ -103,13 +106,14 @@ def parse_rate(raw: Any, unit: str, source_key: str | None = None) -> Measuremen
     text = _flatten(raw)
     if text is None:
         return Measurement(None, unit, None, source_key)
-    rng = re.search(_NUM + r"\s*(?:to|-|–)\s*" + _NUM, text)
-    if rng:
-        return Measurement(max(float(rng.group(1)), float(rng.group(2))), unit, text, source_key)
-    m = re.search(_NUM, text)
-    if m:
-        return Measurement(float(m.group(1)), unit, text, source_key)
-    return Measurement(None, unit, text, source_key, _qualifier(text))
+    first = re.search(_NUM, text)
+    if first is None:
+        return Measurement(None, unit, text, source_key, _qualifier(text))
+    value = float(first.group(1))
+    tail = _RANGE_TAIL.match(text, first.end())
+    if tail is not None:
+        value = max(value, float(tail.group(1)))
+    return Measurement(value, unit, text, source_key)
 
 
 _TEMP = re.compile(_NUM + r"\s*(?:°\s*([CF])\b|([℃℉]))")

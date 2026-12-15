@@ -10,7 +10,7 @@ from antlr4 import CommonTokenStream, InputStream
 
 from .ast_nodes.builder import AstBuilder
 from .ast_nodes.nodes import Program
-from .errors import ClinicRulesSyntaxError, CollectingErrorListener
+from .errors import ClinicRulesSyntaxError, CollectingErrorListener, Diagnostic
 from .grammar.generated.ClinicRulesLexer import ClinicRulesLexer
 from .grammar.generated.ClinicRulesParser import ClinicRulesParser
 
@@ -40,7 +40,10 @@ def parse_tree(text: str, source_name: str = "<rules>") -> ClinicRulesParser.Pro
         ClinicRulesSyntaxError: if the lexer or parser reported any error.
     """
     parser, listener = make_parser(text)
-    tree = parser.program()
+    try:
+        tree = parser.program()
+    except RecursionError:
+        raise ClinicRulesSyntaxError([_too_deep()], source_name) from None
     if listener.diagnostics:
         raise ClinicRulesSyntaxError(listener.diagnostics, source_name)
     return tree
@@ -58,7 +61,16 @@ def parse_rules(text: str, source_name: str = "<rules>") -> Program:
         ClinicRulesSyntaxError: with every syntax error found (line:column + hint).
     Postcondition: the returned program contains every rule in source order.
     """
-    return AstBuilder().visit(parse_tree(text, source_name))
+    tree = parse_tree(text, source_name)
+    try:
+        return AstBuilder().visit(tree)
+    except RecursionError:
+        raise ClinicRulesSyntaxError([_too_deep()], source_name) from None
+
+
+def _too_deep() -> Diagnostic:
+    return Diagnostic("syntax", 1, 1, "condition is nested too deeply",
+                      "split the condition into several rules; a few hundred nested and/or/not levels are the limit")
 
 
 def parse_file(path: str | Path) -> Program:
