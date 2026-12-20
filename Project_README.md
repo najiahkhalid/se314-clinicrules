@@ -1,7 +1,6 @@
-# ClinicRules DSL for AgentClinic
+# AgentClinic
 
 **SE314 Software Construction: Semester Project** | Domain: **Smart Health & Telemedicine**
-Team: `[names]` | Course: `[course/section]` | Instructor: `[name]`
 
 An agentic clinical-policy system. A custom **domain-specific language (DSL)** lets policy be written as readable
 rules (`.crl` files); a parser, semantic checker and execution engine enforce them (a) during simulated LLM
@@ -155,14 +154,6 @@ asserts the threaded monitor and a single-threaded loop produce the identical se
 * `ZoneState` and `SystemGrid` are standalone ADTs, not thread-safe and not wired into `live/`.
 * `split_negated` treats any leading "Not ..." as negation (heuristic, documented).
 * `live/` is excluded from the contract-lint test.
-
-## 8. Team workflow
-
-Feature branches (`feature/*`, `bugfix/*`, `docs/*`), atomic commits (`feat:`, `fix:`, `test:`, `docs:`),
-a protected default branch, and merged PRs with documented peer review. See `docs/GIT_WORKFLOW.md` and the
-review record in `docs/CODE_REVIEW_LOG.md`.
-
----
 
 # Upstream: AgentClinic
 
